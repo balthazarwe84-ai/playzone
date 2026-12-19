@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<meta name="theme-color" content="#070a13" />
+<link rel="manifest" href="/manifest.json" />
+<title>PLAYZONE — Communauté Gaming Mondiale</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.kkiapay.me/k.js"></script>
+<style>
+:root{--bg:#070a13;--card:#101626;--elev:#171f35;--bd:rgba(255,255,255,.09);--pri:#00e5ff;--sec:#8b5cf6;--acc:#ff2e93;--gold:#fbbf24;--grn:#10b981;--txt:#f1f5f9;--mut:#94a3b8;--rad:15px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:radial-gradient(circle at top right,rgba(139,92,246,.15),transparent 40%),radial-gradient(circle at bottom left,rgba(0,229,255,.1),transparent 40%),var(--bg);color:var(--txt);min-height:100vh;padding-bottom:82px;overflow-x:hidden}
+header{position:sticky;top:0;z-index:50;background:rgba(7,10,19,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--bd);padding:11px 15px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:1.15rem;letter-spacing:1px;background:linear-gradient(90deg,var(--pri),var(--sec),var(--acc));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo-i{width:31px;height:31px;border-radius:9px;background:linear-gradient(135deg,var(--pri),var(--sec));display:grid;place-items:center;-webkit-text-fill-color:initial}
+.dnav{display:none;gap:5px}@media(min-width:860px){.dnav{display:flex}.bnav-bar{display:none!important}body{padding-bottom:28px}}
+.npill{background:transparent;border:1px solid transparent;color:var(--mut);padding:7px 11px;border-radius:10px;cursor:pointer;font-weight:600;font-size:.85rem}
+.npill.active,.npill:hover{background:rgba(0,229,255,.1);color:var(--pri);border-color:rgba(0,229,255,.25)}
+.ibtn{position:relative;background:var(--elev);border:1px solid var(--bd);color:var(--txt);width:37px;height:37px;border-radius:10px;display:grid;place-items:center;cursor:pointer;flex-shrink:0}
+.bdot{position:absolute;top:-4px;right:-4px;background:var(--acc);color:#fff;font-size:.63rem;font-weight:800;min-width:17px;height:17px;border-radius:99px;display:grid;place-items:center;padding:0 4px}
+.bnav-bar{position:fixed;bottom:0;left:0;right:0;z-index:60;background:rgba(11,15,29,.97);backdrop-filter:blur(14px);border-top:1px solid var(--bd);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px}
+.bnav{background:none;border:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.66rem;font-weight:600;padding:4px;cursor:pointer}
+.bnav span{font-size:1.2rem}.bnav.active{color:var(--pri)}
+main{max-width:1120px;margin:0 auto;padding:15px}
+.view{display:none;animation:fade .2s ease}.view.active{display:block}@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.stitle{font-size:1.12rem;font-weight:800;margin-bottom:13px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--rad);overflow:hidden}
+.btn{border:none;border-radius:10px;padding:9px 13px;font-weight:700;font-size:.82rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.btn-p{background:linear-gradient(135deg,var(--pri),#0099ff);color:#04101f}.btn-s{background:var(--elev);color:var(--txt);border:1px solid var(--bd)}
+.btn-g{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1f1200}.btn-a{background:linear-gradient(135deg,var(--acc),var(--sec));color:#fff}
+.btn-sm{padding:6px 10px;font-size:.74rem;border-radius:9px}
+input,select,textarea{background:var(--elev);border:1px solid var(--bd);color:var(--txt);padding:9px 10px;border-radius:10px;font-size:.84rem;outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--pri)}
+.filters{background:var(--card);border:1px solid var(--bd);border-radius:var(--rad);padding:12px;margin-bottom:15px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--elev);border:1px solid var(--bd);padding:8px 10px;border-radius:10px;cursor:pointer;font-size:.79rem}
+.chip.active{border-color:var(--grn);background:rgba(16,185,129,.15);color:#6ee7b7}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.banner{height:94px;position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:flex-end;padding:7px;background-size:240% 240%;animation:flow 6s ease infinite}
+.banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vtag{position:relative;z-index:2;background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:.61rem;font-weight:800;padding:2px 6px;border-radius:6px}
+@keyframes flow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes floatA{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.03)}}
+@keyframes glowAv{0%,100%{box-shadow:0 0 10px rgba(0,229,255,.45)}50%{box-shadow:0 0 18px rgba(255,46,147,.65)}}
+.av{width:64px;height:64px;border-radius:16px;position:relative;background:var(--bg);border:2.5px solid var(--pri);overflow:hidden;flex-shrink:0;animation:glowAv 3s ease-in-out infinite}
+.av svg,.av img{width:100%;height:100%;object-fit:cover;display:block;animation:floatA 3s ease-in-out infinite}
+.sdot{position:absolute;bottom:2px;right:2px;width:12px;height:12px;border-radius:50%;border:2px solid var(--card);z-index:3}.on{background:var(--grn)}.off{background:#64748b}
+.pbody{padding:0 14px 14px;margin-top:-29px;position:relative;z-index:3}
+.pill{background:rgba(139,92,246,.2);border:1px solid rgba(139,92,246,.45);color:#ddd6fe;padding:3px 9px;border-radius:99px;font-size:.72rem;font-weight:800}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.tag{background:var(--elev);border:1px solid var(--bd);padding:3px 8px;border-radius:7px;font-size:.72rem;color:#cbd5e1}.tag.g{border-color:rgba(0,229,255,.28);color:#a5f3fc}
+.lim{background:linear-gradient(120deg,rgba(0,229,255,.14),rgba(139,92,246,.2),rgba(255,46,147,.14));border:1px solid rgba(0,229,255,.35);border-radius:var(--rad);padding:14px;margin-bottom:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.chat-wrap{display:grid;grid-template-columns:230px 1fr;gap:12px}@media(max-width:720px){.chat-wrap{grid-template-columns:1fr}}
+.citem{display:flex;align-items:center;gap:9px;padding:9px;background:var(--card);border:1px solid var(--bd);border-radius:11px;cursor:pointer;margin-bottom:7px}.citem.active{border-color:var(--pri);background:rgba(0,229,255,.08)}
+.cwin{background:var(--card);border:1px solid var(--bd);border-radius:var(--rad);display:flex;flex-direction:column;height:420px}
+.cmsgs{flex:1;padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:78%;padding:9px 12px;border-radius:13px;font-size:.85rem}.msg.me{align-self:flex-end;background:linear-gradient(135deg,var(--pri),#0284c7);color:#04101f;font-weight:600}.msg.them{align-self:flex-start;background:var(--elev);border:1px solid var(--bd)}
+.cbar{padding:9px;border-top:1px solid var(--bd);display:flex;gap:7px}
+.notice{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.35);color:#fde68a;padding:11px 13px;border-radius:11px;font-size:.81rem;margin-bottom:14px;display:flex;gap:8px;align-items:center}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.pitem{background:var(--elev);border:2px solid var(--bd);border-radius:11px;padding:7px;cursor:pointer;text-align:center;font-size:.7rem}.pitem.sel{border-color:var(--pri)}
+.mback{position:fixed;inset:0;background:rgba(0,0,0,.78);backdrop-filter:blur(5px);z-index:100;display:none;align-items:center;justify-content:center;padding:14px}.mback.open{display:flex}
+.modal{background:var(--card);border:1px solid rgba(255,255,255,.15);border-radius:17px;width:100%;max-width:440px;padding:18px;max-height:90vh;overflow-y:auto}
+#toasts{position:fixed;top:66px;right:14px;z-index:200;display:flex;flex-direction:column;gap:7px;max-width:300px}
+.toast{background:#111b30;border-left:4px solid var(--pri);color:var(--txt);padding:10px 12px;border-radius:10px;font-size:.82rem;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><div class="logo-i">🎮</div>PLAYZONE</div>
+  <nav class="dnav">
+    <button class="npill active" onclick="go('discover',0)">🌍 Joueurs</button>
+    <button class="npill" onclick="go('shop',1)">🛒 Boutique</button>
+    <button class="npill" onclick="go('clans',2)">🛡️ Clans & Tournois</button>
+    <button class="npill" onclick="go('social',3)">💬 Messages & Amis</button>
+    <button class="npill" onclick="go('profile',4)">👤 Profil</button>
+  </nav>
+  <div style="display:flex;gap:7px;align-items:center" id="auth-bar"></div>
+</header>
+<div id="toasts"></div>
+
+<main>
+  <section id="v-discover" class="view active">
+    <div class="stitle"><span>🌍 Joueurs du monde entier</span><span class="pill" id="pcnt">Chargement...</span></div>
+    <div class="filters">
+      <input id="fq" placeholder="🔍 Pseudo..." oninput="drawPlayers()" />
+      <select id="fg" onchange="drawPlayers()"></select>
+      <select id="fc" onchange="drawPlayers()"></select>
+      <select id="fl" onchange="drawPlayers()"></select>
+      <div class="chip" id="favail" onclick="toggleAvailFilter()">🟢 Prêt à jouer</div>
+    </div>
+    <div class="grid" id="pgrid"></div>
+  </section>
+
+  <section id="v-shop" class="view">
+    <div class="stitle">
+      <span>🛒 Boutique PlayZone & Cadeaux</span>
+      <button class="btn btn-s btn-sm" onclick="openMediaUploader()">🖼️ Charger mes 20 photos</button>
+    </div>
+    <div class="lim">
+      <div>
+        <div style="font-size:.73rem;font-weight:800;color:var(--pri)">♾️ COLLECTION PERMANENTE ILLIMITÉE</div>
+        <div style="font-size:1.02rem;font-weight:800;margin:3px 0">🔥 10 Avatars & 10 Bannières Premium</div>
+        <div style="font-size:.8rem;color:#cbd5e1">Paiement sécurisé Visa • Mastercard • Mobile Money (KKiaPay)</div>
+      </div>
+      <span class="pill">⏳ Événements limités : Bientôt</span>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap" id="shop-tabs">
+      <button class="btn btn-p btn-sm" onclick="setShopCat('all',this)">✨ Tout</button>
+      <button class="btn btn-s btn-sm" onclick="setShopCat('avatar',this)">🎭 Avatars</button>
+      <button class="btn btn-s btn-sm" onclick="setShopCat('banner',this)">🖼️ Bannières</button>
+    </div>
+    <div class="grid" id="sgrid"></div>
+  </section>
+
+  <section id="v-clans" class="view">
+    <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+      <button class="btn btn-p" id="tab-c" onclick="subTab('c')">🛡️ Clans Internationaux</button>
+      <button class="btn btn-s" id="tab-t" onclick="subTab('t')">🏆 Tournois Mondiaux</button>
+    </div>
+    <div id="pan-c">
+      <div class="stitle"><span>🛡️ Découvrir les Clans</span><button class="btn btn-g" onclick="openCreateClan()">➕ Créer mon Clan (1 € / 655 F)</button></div>
+      <div class="grid" id="cgrid"></div>
+    </div>
+    <div id="pan-t" style="display:none">
+      <div class="stitle"><span>🏆 Tournois & Classements</span><span class="tag">🌍 Ouvert à tous niveaux</span></div>
+      <div class="grid" id="tgrid"></div>
+    </div>
+  </section>
+
+  <section id="v-social" class="view">
+    <div class="stitle"><span>💬 Messagerie Temps Réel & Amis</span><button class="btn btn-s btn-sm" onclick="openNotifs()">👥 Demandes d'amis</button></div>
+    <div class="chat-wrap">
+      <div id="cflist"></div>
+      <div class="cwin">
+        <div style="padding:11px 13px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center">
+          <strong id="chhead">Sélectionne un ami</strong>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-s btn-sm" onclick="reportActive()">🚩 Signaler</button>
+            <button class="btn btn-s btn-sm" onclick="blockActive()">🚫 Bloquer</button>
+          </div>
+        </div>
+        <div class="cmsgs" id="cmsgs"></div>
+        <form class="cbar" onsubmit="sendMsg(event)">
+          <input id="cinput" placeholder="Écrire un message ou ton ID de jeu..." />
+          <button class="btn btn-p" type="submit">Envoyer</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-profile" class="view">
+    <div class="stitle">
+      <span>👤 Mon Profil Joueur</span>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-a btn-sm" onclick="buyPremium()">⭐ Premium (3 €)</button>
+        <button class="btn btn-s btn-sm" onclick="openSec()">🔐 Sécurité</button>
+      </div>
+    </div>
+    <div id="profile-guest" class="card" style="padding:20px;text-align:center;display:none">
+      <h3>Connecte-toi pour personnaliser ton profil !</h3>
+      <p style="font-size:.85rem;color:var(--mut);margin:8px 0 14px">Crée ton compte gratuit par email pour jouer avec le monde entier.</p>
+      <button class="btn btn-p" onclick="openAuthModal('signup')">🚀 Créer un compte / Se connecter</button>
+    </div>
+    <div id="profile-body" style="display:none">
+      <div class="notice">🔒 <div><strong>Règle Photos :</strong> Aucun import galerie. Choisis parmi tes <strong>5 avatars animés gratuits</strong> + <strong>10 bannières gratuites</strong>, ou débloque les exclusivités en Boutique.</div></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+        <div class="card" id="myprev"></div>
+        <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:11px">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+            <div><label style="font-size:.73rem;color:var(--mut)">Pseudonyme</label><input id="epseudo" /></div>
+            <div><label style="font-size:.73rem;color:var(--mut)">Genre</label><select id="egender" onchange="onGenderChange(this.value)"><option value="boy">👦 Garçon (5 animés)</option><option value="girl">👧 Fille (5 animés)</option></select></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+            <div><label style="font-size:.73rem;color:var(--mut)">Pays</label><select id="ecountry"></select></div>
+            <div><label style="font-size:.73rem;color:var(--mut)">Langue</label><select id="elang"></select></div>
+          </div>
+          <div><label style="font-size:.73rem;color:var(--mut)">Description</label><textarea rows="2" id="ebio"></textarea></div>
+          <div class="chip" id="myavail" onclick="S.me.is_available=!S.me.is_available;renderProfileForm()"></div>
+          <div><div style="font-size:.8rem;font-weight:700;margin-bottom:6px">🎮 Mes jeux préférés</div><div style="display:flex;flex-wrap:wrap;gap:5px" id="mygames"></div></div>
+          <div><div style="font-size:.8rem;font-weight:700;margin-bottom:6px">🎭 Avatars (<span id="glbl"></span> + Boutique)</div><div class="pgrid" id="avpick"></div></div>
+          <div><div style="font-size:.8rem;font-weight:700;margin-bottom:6px">🖼️ Bannières (10 gratuites + Boutique)</div><div class="pgrid" id="bnpick"></div></div>
+          <button class="btn btn-p" onclick="saveProfile()">💾 Enregistrer mes modifications</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="bnav-bar">
+  <button class="bnav active" onclick="go('discover',0)"><span>🌍</span>Joueurs</button>
+  <button class="bnav" onclick="go('shop',1)"><span>🛒</span>Boutique</button>
+  <button class="bnav" onclick="go('clans',2)"><span>🛡️</span>Clans</button>
+  <button class="bnav" onclick="go('social',3)"><span>💬</span>Messages</button>
+  <button class="bnav" onclick="go('profile',4)"><span>👤</span>Profil</button>
+</nav>
+
+<div class="mback" id="mback" onclick="if(event.target===this)closeM()"><div class="modal" id="mbody"></div></div>
+
+<script>
+const SB_URL='https://dmqtdeqtdajbazhjwqqr.supabase.co';
+const SB_KEY='sb_publishable_8uFN4kmcTPzytgXiqA0bcQ_VjR0fz4D';
+const KK_KEY='f19236d398adc97fbc9d928b189992a3cc92fbcb';
+const KK_SANDBOX=true; // Passe à false quand tu activeras le mode Réel
+const sb=supabase.createClient(SB_URL,SB_KEY);
+
+const COUNTRIES=[{n:'Bénin',f:'🇧🇯'},{n:'Togo',f:'🇹🇬'},{n:"Côte d'Ivoire",f:'🇨🇮'},{n:'Sénégal',f:'🇸🇳'},{n:'Cameroun',f:'🇨🇲'},{n:'Nigeria',f:'🇳🇬'},{n:'Maroc',f:'🇲🇦'},{n:'Algérie',f:'🇩🇿'},{n:'Tunisie',f:'🇹🇳'},{n:'France',f:'🇫🇷'},{n:'Belgique',f:'🇧🇪'},{n:'Suisse',f:'🇨🇭'},{n:'Espagne',f:'🇪🇸'},{n:'Portugal',f:'🇵🇹'},{n:'Allemagne',f:'🇩🇪'},{n:'Royaume-Uni',f:'🇬🇧'},{n:'Italie',f:'🇮🇹'},{n:'Canada',f:'🇨🇦'},{n:'USA',f:'🇺🇸'},{n:'Brésil',f:'🇧🇷'},{n:'Mexique',f:'🇲🇽'},{n:'Argentine',f:'🇦🇷'},{n:'Japon',f:'🇯🇵'},{n:'Corée du Sud',f:'🇰🇷'},{n:'Inde',f:'🇮🇳'},{n:'Arabie Saoudite',f:'🇸🇦'}];
+const LANGUAGES=['Français','English','Español','Português','العربية','Deutsch','Italiano','日本語','한국어','中文','हिन्दी','Русский','Yorùbá','Fongbé'];
+const GAMES=['Free Fire','PUBG Mobile','COD Mobile','FC 25','eFootball','Fortnite','Valorant','Brawl Stars','Clash Royale','Mobile Legends','League of Legends','Counter-Strike 2','Apex Legends','Rocket League','GTA Online','Minecraft','Roblox','Genshin Impact','Rainbow Six Siege','Overwatch 2','Tekken 8','Street Fighter 6','NBA 2K25','Warframe'];
+
+const FREE_AVS=[
+  {id:'b1',g:'boy',n:'Garçon 01',bg:'#0f172a',c1:'#00e5ff',c2:'#3b82f6',h:'#0ea5e9',v:'#00e5ff'},
+  {id:'b2',g:'boy',n:'Garçon 02',bg:'#1e1014',c1:'#f97316',c2:'#ef4444',h:'#fb923c',v:'#fde047'},
+  {id:'b3',g:'boy',n:'Garçon 03',bg:'#141126',c1:'#8b5cf6',c2:'#6366f1',h:'#a78bfa',v:'#c084fc'},
+  {id:'b4',g:'boy',n:'Garçon 04',bg:'#0a1f18',c1:'#10b981',c2:'#059669',h:'#34d399',v:'#a7f3d0'},
+  {id:'b5',g:'boy',n:'Garçon 05',bg:'#1f1808',c1:'#fbbf24',c2:'#d97706',h:'#fcd34d',v:'#fff'},
+  {id:'g1',g:'girl',n:'Fille 01',bg:'#1f0b24',c1:'#ff2e93',c2:'#a855f7',h:'#f472b6',v:'#00e5ff'},
+  {id:'g2',g:'girl',n:'Fille 02',bg:'#081b29',c1:'#38bdf8',c2:'#0ea5e9',h:'#bae6fd',v:'#fff'},
+  {id:'g3',g:'girl',n:'Fille 03',bg:'#220e12',c1:'#fb7185',c2:'#f43f5e',h:'#fda4af',v:'#fde047'},
+  {id:'g4',g:'girl',n:'Fille 04',bg:'#092119',c1:'#34d399',c2:'#10b981',h:'#6ee7b7',v:'#fef08a'},
+  {id:'g5',g:'girl',n:'Fille 05',bg:'#171130',c1:'#c084fc',c2:'#818cf8',h:'#e9d5ff',v:'#38bdf8'}
+];
+const FREE_BNS=[
+  {id:'fb1',l:'Cyber (G)',css:'linear-gradient(135deg,#091e3a,#00e5ff,#1e1b4b)'},
+  {id:'fb2',l:'Magma (G)',css:'linear-gradient(135deg,#2b0909,#ef4444,#f97316)'},
+  {id:'fb3',l:'Shadow (G)',css:'linear-gradient(135deg,#0f0720,#7c3aed,#312e81)'},
+  {id:'fb4',l:'Venom (G)',css:'linear-gradient(135deg,#042f2e,#10b981,#064e3b)'},
+  {id:'fb5',l:'Gold (G)',css:'linear-gradient(135deg,#1c1917,#f59e0b,#78350f)'},
+  {id:'fg1',l:'Sakura (F)',css:'linear-gradient(135deg,#3b0764,#ff2e93,#fbcfe8)'},
+  {id:'fg2',l:'Aurora (F)',css:'linear-gradient(135deg,#0c4a6e,#38bdf8,#a5f3fc)'},
+  {id:'fg3',l:'Sunset (F)',css:'linear-gradient(135deg,#4c0519,#fb7185,#fdba74)'},
+  {id:'fg4',l:'Mint (F)',css:'linear-gradient(135deg,#064e3b,#2dd4bf,#a7f3d0)'},
+  {id:'fg5',l:'Galaxy (F)',css:'linear-gradient(135deg,#1e1b4b,#c084fc,#f472b6)'}
+];
+
+const S={user:null,me:null,players:[],shop:[],inv:[],friends:[],reqs:[],blocked:[],notifs:[],clans:[],memberships:[],tournaments:[],entries:[],chatId:null,msgs:[],availOnly:false,shopCat:'all'};
+let _pendingPay=null,rtSub=null;
+
+const flagOf=cn=>(COUNTRIES.find(x=>x.n===cn)||{f:'🌍'}).f;
+function toast(m){const b=document.getElementById('toasts'),d=document.createElement('div');d.className='toast';d.textContent=m;b.appendChild(d);setTim
