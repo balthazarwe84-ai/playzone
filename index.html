@@ -253,7 +253,5 @@ sb.auth.onAuthStateChange((_e,session)=>{
 });
 setTimeout(checkAdmin,1500);
 
-let _pendingPay=null,rtSub=null;
-
 const flagOf=cn=>(COUNTRIES.find(x=>x.n===cn)||{f:'🌍'}).f;
 function toast(m){const b=document.getElementById('toasts'),d=document.createElement('div');d.className='toast';d.textContent=m;b.appendChild(d);setTim
