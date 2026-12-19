@@ -3,7 +3,7 @@ window.onerror=(m)=>{const e=document.getElementById('pcnt');if(e)e.textContent=
 const SB_URL='https://dmqtdeqtdajbazhjwqqr.supabase.co';
 const SB_KEY='sb_publishable_8uFN4kmcTPzytgXiqA0bcQ_VjR0fz4D';
 const KK_KEY='ba151ac2e6415ba56bc86a8c697abe9b5afe1939';
-const KK_SANDBOX=true;
+const KK_SANDBOX=false;
 const ADMIN_EMAIL='elisedms93@gmail.com';
 
 const COUNTRIES=[{n:'Bénin',f:'🇧🇯'},{n:'Togo',f:'🇹🇬'},{n:"Côte d'Ivoire",f:'🇨🇮'},{n:'Sénégal',f:'🇸🇳'},{n:'Cameroun',f:'🇨🇲'},{n:'Nigeria',f:'🇳🇬'},{n:'Maroc',f:'🇲🇦'},{n:'Algérie',f:'🇩🇿'},{n:'Tunisie',f:'🇹🇳'},{n:'France',f:'🇫🇷'},{n:'Belgique',f:'🇧🇪'},{n:'Suisse',f:'🇨🇭'},{n:'Espagne',f:'🇪🇸'},{n:'Portugal',f:'🇵🇹'},{n:'Allemagne',f:'🇩🇪'},{n:'Royaume-Uni',f:'🇬🇧'},{n:'Italie',f:'🇮🇹'},{n:'Canada',f:'🇨🇦'},{n:'USA',f:'🇺🇸'},{n:'Brésil',f:'🇧🇷'},{n:'Mexique',f:'🇲🇽'},{n:'Argentine',f:'🇦🇷'},{n:'Japon',f:'🇯🇵'},{n:'Corée du Sud',f:'🇰🇷'},{n:'Inde',f:'🇮🇳'},{n:'Arabie Saoudite',f:'🇸🇦'}];
