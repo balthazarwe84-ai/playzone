@@ -1,0 +1,124 @@
+async function boot(){
+  initSelects();drawHeader();
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+  try{
+    if(!window.supabase)throw new Error('Librairie Supabase non chargée');
+    sb=window.supabase.createClient(SB_URL,SB_KEY);
+  }catch(e){document.getElementById('pcnt').textContent='⚠️ '+e.message;return}
+  if(window.addSuccessListener){
+    addSuccessListener(async res=>{
+      if(!_pendingPay)return;
+      const p=_pendingPay;_pendingPay=null;
+      toast('⏳ Vérification sécurisée du paiement...');
+      const {data,error}=await sb.functions.invoke('quick-handler',{body:{transactionId:res.transactionId,...p}});
+      if(error||!data?.ok){toast('❌ Erreur : '+(data?.error||error?.message||'Échec'));return}
+      toast('🎉 Paiement validé !');
+      if(p.kind==='shop_item'){const col=p.itemType==='avatar'?'avatar_id':'banner_id';await sb.from('profiles').update({[col]:p.itemId}).eq('id',S.me.id)}
+      await loadAll();
+    });
+    addFailedListener(()=>{_pendingPay=null;toast('❌ Paiement annulé ou refusé.')});
+  }
+  const {data:{session}}=await sb.auth.getSession();
+  S.user=session?.user||null;
+  await loadAll();
+  sb.auth.onAuthStateChange(async(_e,sess)=>{S.user=sess?.user||null;await loadAll()});
+}
+
+async function loadAll(){
+  const [{data:pl,error:e1},{data:sh},{data:cl},{data:tr}]=await Promise.all([
+    sb.from('profiles').select('*').order('created_at',{ascending:false}).limit(80),
+    sb.from('shop_items').select('*').order('id'),
+    sb.from('clans').select('*').order('created_at',{ascending:false}),
+    sb.from('tournaments').select('*').order('starts_at')
+  ]);
+  if(e1)toast('⚠️ '+e1.message);
+  S.players=pl||[];S.shop=sh||[];S.clans=cl||[];S.tournaments=tr||[];
+  if(S.user){
+    const [{data:me},{data:inv},{data:frs},{data:nt},{data:cm},{data:te}]=await Promise.all([
+      sb.from('profiles').select('*').eq('id',S.user.id).single(),
+      sb.from('user_inventory').select('item_id').eq('user_id',S.user.id),
+      sb.from('friendships').select('*').or(`requester_id.eq.${S.user.id},addressee_id.eq.${S.user.id}`),
+      sb.from('notifications').select('*').eq('user_id',S.user.id).order('created_at',{ascending:false}).limit(25),
+      sb.from('clan_members').select('clan_id').eq('user_id',S.user.id),
+      sb.from('tournament_entries').select('tournament_id').eq('user_id',S.user.id)
+    ]);
+    S.me=me;S.inv=(inv||[]).map(x=>x.item_id);S.notifs=nt||[];
+    S.memberships=(cm||[]).map(x=>x.clan_id);S.entries=(te||[]).map(x=>x.tournament_id);
+    S.friends=[];S.reqs=[];S.blocked=[];
+    (frs||[]).forEach(f=>{
+      const oid=f.requester_id===S.user.id?f.addressee_id:f.requester_id;
+      if(f.status==='blocked')S.blocked.push(oid);
+      else if(f.status==='accepted')S.friends.push(oid);
+      else if(f.status==='pending'&&f.addressee_id===S.user.id)S.reqs.push({fid:f.id,uid:f.requester_id});
+      else if(f.status==='pending'&&f.requester_id===S.user.id)S.reqs.push({fid:f.id,uid:f.addressee_id,sent:1});
+    });
+    setupRealtime();
+  }else{S.me=null;S.inv=[];S.friends=[];S.reqs=[];S.notifs=[]}
+  const upBtn=document.getElementById('admin-up-btn');
+  if(upBtn)upBtn.style.display=isAdmin()?'inline-flex':'none';
+  drawHeader();drawPlayers();drawShop();drawClans();drawChat();renderProfileForm();
+}
+
+function setupRealtime(){
+  if(rtSub)sb.removeChannel(rtSub);
+  rtSub=sb.channel('pz-live')
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`receiver_id=eq.${S.user.id}`},p=>{if(S.chatId===p.new.sender_id){S.msgs.push(p.new);renderMsgs()}toast('💬 Nouveau message !')})
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:`user_id=eq.${S.user.id}`},p=>{S.notifs.unshift(p.new);drawHeader();toast('🔔 '+p.new.message)}).subscribe();
+}
+
+function toggleAvailFilter(){S.availOnly=!S.availOnly;document.getElementById('favail').classList.toggle('active',S.availOnly);drawPlayers()}
+function drawPlayers(){
+  const q=document.getElementById('fq').value.toLowerCase(),g=document.getElementById('fg').value,c=document.getElementById('fc').value,l=document.getElementById('fl').value;
+  const list=S.players.filter(p=>{
+    if(S.user&&p.id===S.user.id)return false;
+    if(S.blocked.includes(p.id))return false;
+    if(q&&!p.username.toLowerCase().includes(q))return false;
+    if(g&&!(p.games||[]).includes(g))return false;
+    if(c&&p.country!==c)return false;
+    if(l&&p.language!==l)return false;
+    if(S.availOnly&&!(p.is_available&&p.share_availability))return false;
+    return true;
+  });
+  document.getElementById('pcnt').textContent=list.length+' joueur(s)';
+  document.getElementById('pgrid').innerHTML=list.map(p=>{
+    const isFr=S.friends.includes(p.id),req=S.reqs.find(r=>r.uid===p.id),dispo=p.is_available&&p.share_availability;
+    return `<div class="card">${bnHtml(p.banner_id,90)}<div class="pbody"><div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:8px"><div class="av">${avHtml(p.avatar_id)}<span class="sdot ${dispo?'on':'off'}"></span></div><span class="pill">Niv. ${p.level}</span></div><div style="display:flex;justify-content:space-between"><strong>${flagOf(p.country)} ${p.username} ${p.is_premium?'⭐':''}</strong><span style="font-size:.73rem;color:${dispo?'var(--grn)':'var(--mut)'};font-weight:700">${dispo?'● Dispo':'○ Occupé'}</span></div><div style="font-size:.75rem;color:var(--mut);margin:2px 0 6px">🗣️ ${p.language} • ${p.country}</div><p style="font-size:.81rem;color:#cbd5e1">${p.bio||''}</p><div class="tags">${(p.games||[]).map(x=>`<span class="tag g">🎮 ${x}</span>`).join('')}</div><div style="display:flex;gap:7px;margin-top:10px"><button class="btn ${isFr?'btn-s':'btn-p'} btn-sm" style="flex:1" onclick="addFriend('${p.id}')">${isFr?'✅ Ami':(req?'⏳ En attente':'➕ Ajouter')}</button><button class="btn btn-s btn-sm" onclick="openChatWith('${p.id}')">💬</button><button class="btn btn-a btn-sm" onclick="go('shop',1);toast('🎁 Choisis un cadeau pour ${p.username}')">🎁</button></div></div></div>`;
+  }).join('')||'<p style="color:var(--mut)">Aucun autre joueur inscrit pour le moment.</p>';
+}
+
+async function addFriend(pid){
+  if(!S.user){openAuthModal('login');return}
+  if(S.friends.includes(pid)||S.reqs.find(r=>r.uid===pid))return;
+  const {error}=await sb.from('friendships').insert({requester_id:S.user.id,addressee_id:pid,status:'pending'});
+  if(error){toast('❌ '+error.message);return}
+  await sb.from('notifications').insert({user_id:pid,message:`🤝 ${S.me.username} t’a envoyé une demande d’ami.`});
+  toast('🤝 Demande envoyée !');loadAll();
+}
+
+function setShopCat(c,b){S.shopCat=c;document.querySelectorAll('#shop-tabs button').forEach(x=>x.className='btn btn-s btn-sm');b.className='btn btn-p btn-sm';drawShop()}
+function drawShop(){
+  const items=S.shop.filter(x=>S.shopCat==='all'||x.type===S.shopCat);
+  document.getElementById('sgrid').innerHTML=items.map(it=>{
+    const own=S.inv.includes(it.id);
+    const prev=it.type==='avatar'?`<div style="height:104px;display:grid;place-items:center;background:#090d1a;position:relative"><div class="av" style="width:74px;height:74px;border-color:var(--acc)">${avHtml(it.id)}</div><span class="vtag" style="position:absolute;bottom:7px;right:7px">${it.gender==='boy'?'👦 GARÇON':'👧 FILLE'}</span></div>`:bnHtml(it.id,104);
+    return `<div class="card">${prev}<div style="padding:13px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><strong>${it.name}</strong><span class="pill" style="background:rgba(251,191,36,.18);color:#fde68a">${Number(it.price_eur).toFixed(2)} €</span></div><div style="font-size:.73rem;color:#6ee7b7;margin-bottom:10px">♾️ Permanent • ${it.price_xof} FCFA</div><div style="display:flex;gap:7px"><button class="btn ${own?'btn-s':'btn-p'} btn-sm" style="flex:1" onclick="startBuy('${it.id}','${it.type}',${it.price_xof},0)">${own?'✅ Débloqué':'🛒 Acheter'}</button><button class="btn btn-a btn-sm" onclick="startBuy('${it.id}','${it.type}',${it.price_xof},1)">🎁 Offrir</button></div></div></div>`;
+  }).join('');
+}
+
+function startBuy(itemId,itemType,xof,isGift){
+  if(!S.user){openAuthModal('login');return}
+  if(!isGift&&S.inv.includes(itemId)){toast('✅ Tu possèdes déjà cet article !');return}
+  if(isGift){
+    if(!S.friends.length){toast('Ajoute d’abord un ami pour offrir un cadeau !');return}
+    const opts=S.friends.map(fid=>{const f=S.players.find(p=>p.id===fid);return f?`<option value="${f.id}">${f.username}</option>`:''}).join('');
+    openM(`<h3>🎁 Offrir à un ami</h3><select id="gift-f" style="margin:12px 0">${opts}</select><button class="btn btn-a" style="width:100%" onclick="launchPay('gift','${itemId}','${itemType}',${xof},document.getElementById('gift-f').value)">💳 Payer ${xof} FCFA</button>`);
+    return;
+  }
+  launchPay('shop_item',itemId,itemType,xof,null);
+}
+function launchPay(kind,itemId,itemType,xof,targetUserId,clanData=null){
+  closeM();
+  if(typeof openKkiapayWidget==='undefined'){toast('⏳ KKiaPay indisponible');return}
+  _pendingPay={kind,itemId,itemType,targetUserId,clanData};
+  openKkiapayWidget({amount:xof,position:'center',callback:'',theme:'#00e5ff',sandbox:KK_SANDBOX,key:KK_KEY});
+}
