@@ -96,7 +96,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--pri)}
   <section id="v-shop" class="view">
     <div class="stitle">
       <span>🛒 Boutique PlayZone & Cadeaux</span>
-       <button id="admin-upload-btn" class="btn btn-s btn-sm" onclick="openMediaUploader()" style="display:none">🖼️ Charger mes 20 photos</button>
+      <button id="admin-up-btn" class="btn btn-s btn-sm" style="display:none" onclick="openMediaUploader()">🖼️ Charger mes 20 photos</button>
     </div>
     <div class="lim">
       <div>
@@ -201,16 +201,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--pri)}
 <script>
 const SB_URL='https://dmqtdeqtdajbazhjwqqr.supabase.co';
 const SB_KEY='sb_publishable_8uFN4kmcTPzytgXiqA0bcQ_VjR0fz4D';
-const KK_KEY='95e8645b38412c59411be5137a2abb78c261410f';
-const KK_SANDBOX=true; // Passe à false quand tu activeras le mode Réel
-const sb=supabase.createClient(SB_URL,SB_KEY);
+const KK_KEY='ba151ac2e6415ba56bc86a8c697abe9b5afe1939';
+const KK_SANDBOX=true;
 const ADMIN_EMAIL='elisedms93@gmail.com';
-function checkAdmin(){
-  const b=document.getElementById('admin-upload-btn');
-  if(!b) return;
-  if(S.user && S.user.email===ADMIN_EMAIL){ b.style.display='inline-flex'; }
-  else { b.style.display='none'; }
-}
+const sb=supabase.createClient(SB_URL,SB_KEY);
+
 const COUNTRIES=[{n:'Bénin',f:'🇧🇯'},{n:'Togo',f:'🇹🇬'},{n:"Côte d'Ivoire",f:'🇨🇮'},{n:'Sénégal',f:'🇸🇳'},{n:'Cameroun',f:'🇨🇲'},{n:'Nigeria',f:'🇳🇬'},{n:'Maroc',f:'🇲🇦'},{n:'Algérie',f:'🇩🇿'},{n:'Tunisie',f:'🇹🇳'},{n:'France',f:'🇫🇷'},{n:'Belgique',f:'🇧🇪'},{n:'Suisse',f:'🇨🇭'},{n:'Espagne',f:'🇪🇸'},{n:'Portugal',f:'🇵🇹'},{n:'Allemagne',f:'🇩🇪'},{n:'Royaume-Uni',f:'🇬🇧'},{n:'Italie',f:'🇮🇹'},{n:'Canada',f:'🇨🇦'},{n:'USA',f:'🇺🇸'},{n:'Brésil',f:'🇧🇷'},{n:'Mexique',f:'🇲🇽'},{n:'Argentine',f:'🇦🇷'},{n:'Japon',f:'🇯🇵'},{n:'Corée du Sud',f:'🇰🇷'},{n:'Inde',f:'🇮🇳'},{n:'Arabie Saoudite',f:'🇸🇦'}];
 const LANGUAGES=['Français','English','Español','Português','العربية','Deutsch','Italiano','日本語','한국어','中文','हिन्दी','Русский','Yorùbá','Fongbé'];
 const GAMES=['Free Fire','PUBG Mobile','COD Mobile','FC 25','eFootball','Fortnite','Valorant','Brawl Stars','Clash Royale','Mobile Legends','League of Legends','Counter-Strike 2','Apex Legends','Rocket League','GTA Online','Minecraft','Roblox','Genshin Impact','Rainbow Six Siege','Overwatch 2','Tekken 8','Street Fighter 6','NBA 2K25','Warframe'];
@@ -241,17 +236,8 @@ const FREE_BNS=[
 ];
 
 const S={user:null,me:null,players:[],shop:[],inv:[],friends:[],reqs:[],blocked:[],notifs:[],clans:[],memberships:[],tournaments:[],entries:[],chatId:null,msgs:[],availOnly:false,shopCat:'all'};
-function checkAdmin(){
-  var b=document.getElementById('admin-upload-btn');
-  if(!b) return;
-  if(S.user && S.user.email==='elisedms93@gmail.com'){ b.style.display='inline-flex'; } else { b.style.display='none'; }
-}
-
-sb.auth.onAuthStateChange((_e,session)=>{
-  S.user = session?.user || null;
-  checkAdmin();
-});
-setTimeout(checkAdmin,1500);
+let _pendingPay=null,rtSub=null;
 
 const flagOf=cn=>(COUNTRIES.find(x=>x.n===cn)||{f:'🌍'}).f;
-function toast(m){const b=document.getElementById('toasts'),d=document.createElement('div');d.className='toast';d.textContent=m;b.appendChild(d);setTim
+const isAdmin=()=>!!(S.user&&(S.user.email||'').toLowerCase()===ADMIN_EMAIL);
+function toast(m){const b=document.getEle
