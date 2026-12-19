@@ -241,6 +241,11 @@ const FREE_BNS=[
 ];
 
 const S={user:null,me:null,players:[],shop:[],inv:[],friends:[],reqs:[],blocked:[],notifs:[],clans:[],memberships:[],tournaments:[],entries:[],chatId:null,msgs:[],availOnly:false,shopCat:'all'};
+function checkAdmin(){
+  var b=document.getElementById('admin-upload-btn');
+  if(!b) return;
+  if(S.user && S.user.email==='elisedms93@gmail.com'){ b.style.display='inline-flex'; } else { b.style.display='none'; }
+}
 
 sb.auth.onAuthStateChange((_e,session)=>{
   S.user = session?.user || null;
