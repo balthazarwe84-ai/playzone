@@ -43,11 +43,12 @@
   <section id="v-shop" class="view">
     <div class="stitle"><span>🛒 Boutique PlayZone & Cadeaux</span><button id="admin-up-btn" class="btn btn-g btn-sm" style="display:none" onclick="openMediaUploader()">👑 Charger mes photos (Dev)</button></div>
     <div class="lim"><div><div style="font-size:.73rem;font-weight:800;color:var(--pri)">♾️ COLLECTION PERMANENTE ILLIMITÉE</div><div style="font-size:1.05rem;font-weight:900;margin:3px 0">🔥 Avatars, Bannières & 30 Photos de Clans</div><div style="font-size:.8rem;color:#cbd5e1">Paiement sécurisé Visa • Mastercard • Mobile Money</div></div><span class="pill">⏳ Offres limitées en haut !</span></div>
-    <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap" id="shop-tabs">
-      <button class="btn btn-p btn-sm" onclick="setShopCat('all',this)">✨ Tout</button>
-      <button class="btn btn-s btn-sm" onclick="setShopCat('avatar',this)">🎭 Avatars</button>
-      <button class="btn btn-s btn-sm" onclick="setShopCat('banner',this)">🖼️ Bannières</button>
-      <button class="btn btn-s btn-sm" onclick="setShopCat('clan_avatar',this)">🛡️ Photos Clans (30)</button>
+    <div style="display:flex;gap:7px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px" id="shop-tabs">
+      <button class="btn btn-p btn-sm" style="flex-shrink:0" onclick="setShopCat('all',this)">✨ Tout</button>
+      <button class="btn btn-s btn-sm" style="flex-shrink:0" onclick="setShopCat('avatar',this)">🎭 Avatars</button>
+      <button class="btn btn-s btn-sm" style="flex-shrink:0" onclick="setShopCat('banner',this)">🖼️ Bannières</button>
+      <button class="btn btn-s btn-sm" style="flex-shrink:0" onclick="setShopCat('clan_avatar',this)">🛡️ Photos Clans</button>
+      <button class="btn btn-s btn-sm" style="flex-shrink:0" onclick="setShopCat('limited',this)">⏰ Offres limitées</button>
     </div>
     <div class="grid" id="sgrid"></div>
   </section>
