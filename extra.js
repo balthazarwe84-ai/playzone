@@ -97,24 +97,42 @@ async function addFriend(pid){
 
 function setShopCat(c,b){S.shopCat=c;document.querySelectorAll('#shop-tabs button').forEach(x=>x.className='btn btn-s btn-sm');b.className='btn btn-p btn-sm';drawShop()}
 function drawShop(){
-  const items=S.shop.filter(x=>S.shopCat==='all'||x.type===S.shopCat);
+  const adm=isAdmin(),items=S.shop.filter(x=>S.shopCat==='all'||x.type===S.shopCat);
   document.getElementById('sgrid').innerHTML=items.map(it=>{
     const own=S.inv.includes(it.id);
     const prev=it.type==='avatar'?`<div style="height:104px;display:grid;place-items:center;background:#090d1a;position:relative"><div class="av" style="width:74px;height:74px;border-color:var(--acc)">${avHtml(it.id)}</div><span class="vtag" style="position:absolute;bottom:7px;right:7px">${it.gender==='boy'?'👦 GARÇON':'👧 FILLE'}</span></div>`:bnHtml(it.id,104);
-    return `<div class="card">${prev}<div style="padding:13px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><strong>${it.name}</strong><span class="pill" style="background:rgba(251,191,36,.18);color:#fde68a">${Number(it.price_eur).toFixed(2)} €</span></div><div style="font-size:.73rem;color:#6ee7b7;margin-bottom:10px">♾️ Permanent • ${it.price_xof} FCFA</div><div style="display:flex;gap:7px"><button class="btn ${own?'btn-s':'btn-p'} btn-sm" style="flex:1" onclick="startBuy('${it.id}','${it.type}',${it.price_xof},0)">${own?'✅ Débloqué':'🛒 Acheter'}</button><button class="btn btn-a btn-sm" onclick="startBuy('${it.id}','${it.type}',${it.price_xof},1)">🎁 Offrir</button></div></div></div>`;
+    const buyTxt=own?'✅ Débloqué':(adm?'👑 Gratuit (Dev)':'🛒 Acheter');
+    return `<div class="card">${prev}<div style="padding:13px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><strong>${it.name}</strong><span class="pill" style="background:rgba(251,191,36,.18);color:#fde68a">${adm?'👑 0 €':Number(it.price_eur).toFixed(2)+' €'}</span></div><div style="font-size:.73rem;color:#6ee7b7;margin-bottom:10px">♾️ Permanent • ${adm?'Gratuit Développeur':it.price_xof+' FCFA'}</div><div style="display:flex;gap:7px"><button class="btn ${own?'btn-s':(adm?'btn-g':'btn-p')} btn-sm" style="flex:1" onclick="startBuy('${it.id}','${it.type}',${it.price_xof},0)">${buyTxt}</button><button class="btn btn-a btn-sm" onclick="startBuy('${it.id}','${it.type}',${it.price_xof},1)">🎁 Offrir</button></div></div></div>`;
   }).join('');
 }
 
-function startBuy(itemId,itemType,xof,isGift){
+async function startBuy(itemId,itemType,xof,isGift){
   if(!S.user){openAuthModal('login');return}
   if(!isGift&&S.inv.includes(itemId)){toast('✅ Tu possèdes déjà cet article !');return}
+  const adm=isAdmin();
   if(isGift){
     if(!S.friends.length){toast('Ajoute d’abord un ami pour offrir un cadeau !');return}
     const opts=S.friends.map(fid=>{const f=S.players.find(p=>p.id===fid);return f?`<option value="${f.id}">${f.username}</option>`:''}).join('');
-    openM(`<h3>🎁 Offrir à un ami</h3><select id="gift-f" style="margin:12px 0">${opts}</select><button class="btn btn-a" style="width:100%" onclick="launchPay('gift','${itemId}','${itemType}',${xof},document.getElementById('gift-f').value)">💳 Payer ${xof} FCFA</button>`);
+    const btn=adm?`<button class="btn btn-g" style="width:100%" onclick="adminGift('${itemId}',document.getElementById('gift-f').value)">👑 Offrir gratuitement (Dev)</button>`:`<button class="btn btn-a" style="width:100%" onclick="launchPay('gift','${itemId}','${itemType}',${xof},document.getElementById('gift-f').value)">💳 Payer ${xof} FCFA</button>`;
+    openM(`<h3>🎁 Offrir à un ami</h3><select id="gift-f" style="margin:12px 0">${opts}</select>${btn}`);
     return;
   }
+  if(adm){
+    toast('👑 Déblocage gratuit...');
+    const {error}=await sb.from('user_inventory').upsert({user_id:S.user.id,item_id:itemId},{onConflict:'user_id,item_id'});
+    if(error){toast('❌ '+error.message);return}
+    const col=itemType==='avatar'?'avatar_id':'banner_id';
+    await sb.from('profiles').update({[col]:itemId}).eq('id',S.user.id);
+    toast('👑 Débloqué et équipé gratuitement !');await loadAll();return;
+  }
   launchPay('shop_item',itemId,itemType,xof,null);
+}
+async function adminGift(itemId,fid){
+  closeM();toast('👑 Envoi du cadeau...');
+  const {error}=await sb.from('user_inventory').upsert({user_id:fid,item_id:itemId,gifted_by:S.user.id},{onConflict:'user_id,item_id'});
+  if(error){toast('❌ '+error.message);return}
+  await sb.from('notifications').insert({user_id:fid,message:'🎁 Le créateur de PLAYZONE vient de t’offrir un cadeau !'});
+  toast('🎁 Cadeau envoyé gratuitement !');
 }
 function launchPay(kind,itemId,itemType,xof,targetUserId,clanData=null){
   closeM();
