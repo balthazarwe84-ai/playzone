@@ -5,8 +5,23 @@ function drawClans(){
 }
 async function togClan(cid,inC){if(!S.user){openAuthModal('login');return}if(inC)await sb.from('clan_members').delete().eq('clan_id',cid).eq('user_id',S.user.id);else await sb.from('clan_members').insert({clan_id:cid,user_id:S.user.id});loadAll()}
 async function togTour(tid,inT){if(!S.user){openAuthModal('login');return}if(inT)await sb.from('tournament_entries').delete().eq('tournament_id',tid).eq('user_id',S.user.id);else await sb.from('tournament_entries').insert({tournament_id:tid,user_id:S.user.id,team_name:S.me.username});toast(inT?'Désinscrit.':'🏆 Inscrit !');loadAll()}
-function openCreateClan(){if(!S.user){openAuthModal('login');return}openM(`<h3>🛡️ Créer mon Clan (1 € / 655 FCFA)</h3><div style="display:grid;gap:9px;margin-top:12px"><input id="cn" placeholder="Nom du clan"/><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input id="ct" maxlength="4" placeholder="TAG (ex: BJ)"/><select id="cl"><option>🔥</option><option>🦁</option><option>👑</option><option>⚔️</option></select></div><textarea id="cd" rows="2" placeholder="Description..."></textarea><button class="btn btn-g" onclick="payClan()">💳 Payer 655 FCFA</button></div>`)}
-function payClan(){const name=document.getElementById('cn').value.trim(),tag=document.getElementById('ct').value.trim().toUpperCase();if(!name||!tag){toast('⚠️ Nom et TAG requis');return}launchPay('clan',null,null,655,null,{name,tag,logo:document.getElementById('cl').value,description:document.getElementById('cd').value.trim(),country:S.me.country})}
+function openCreateClan(){
+  if(!S.user){openAuthModal('login');return}
+  const btn=isAdmin()?'👑 Créer gratuitement (Dev)':'💳 Payer 655 FCFA';
+  openM(`<h3>🛡️ Créer mon Clan ${isAdmin()?'(Gratuit Dev)':'(1 € / 655 FCFA)'}</h3><div style="display:grid;gap:9px;margin-top:12px"><input id="cn" placeholder="Nom du clan"/><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input id="ct" maxlength="4" placeholder="TAG (ex: BJ)"/><select id="cl"><option>🔥</option><option>🦁</option><option>👑</option><option>⚔️</option></select></div><textarea id="cd" rows="2" placeholder="Description..."></textarea><button class="btn btn-g" onclick="payClan()">${btn}</button></div>`);
+}
+async function payClan(){
+  const name=document.getElementById('cn').value.trim(),tag=document.getElementById('ct').value.trim().toUpperCase(),logo=document.getElementById('cl').value,description=document.getElementById('cd').value.trim();
+  if(!name||!tag){toast('⚠️ Nom et TAG requis');return}
+  if(isAdmin()){
+    closeM();toast('👑 Création du clan...');
+    const {data:clan,error}=await sb.from('clans').insert({owner_id:S.user.id,name,tag,logo,description,country:S.me.country,is_paid:true}).select().single();
+    if(error){toast('❌ '+error.message);return}
+    await sb.from('clan_members').insert({clan_id:clan.id,user_id:S.user.id,role:'leader'});
+    toast('👑 Clan créé gratuitement !');await loadAll();return;
+  }
+  launchPay('clan',null,null,655,null,{name,tag,logo,description,country:S.me.country});
+}
 
 function openChatWith(pid){if(!S.user){openAuthModal('login');return}S.chatId=pid;go('social',3)}
 async function drawChat(){
@@ -41,7 +56,17 @@ function renderProfileForm(){
   document.getElementById('bnpick').innerHTML=bns.map(b=>`<div class="pitem ${u.banner_id===b.id?'sel':''}" onclick="S.me.banner_id='${b.id}';renderProfileForm()"><div style="height:34px;border-radius:7px;margin-bottom:4px;background:${b.url?`url(${b.url}) center/cover`:(b.css||'#1e103c')}"></div>${b.l}</div>`).join('');
 }
 async function saveProfile(){if(!S.user)return;const {error}=await sb.from('profiles').update({username:document.getElementById('epseudo').value.trim(),gender:S.me.gender,country:document.getElementById('ecountry').value,language:document.getElementById('elang').value,bio:document.getElementById('ebio').value.trim(),games:S.me.games,is_available:S.me.is_available,avatar_id:S.me.avatar_id,banner_id:S.me.banner_id}).eq('id',S.user.id);toast(error?'❌ '+error.message:'✅ Profil sauvegardé !');loadAll()}
-function buyPremium(){if(!S.user){openAuthModal('login');return}if(S.me.is_premium){toast('⭐ Déjà Premium !');return}launchPay('premium',null,null,1965,null)}
+async function buyPremium(){
+  if(!S.user){openAuthModal('login');return}
+  if(S.me.is_premium){toast('⭐ Déjà Premium !');return}
+  if(isAdmin()){
+    toast('👑 Activation Premium...');
+    const {error}=await sb.from('profiles').update({is_premium:true}).eq('id',S.user.id);
+    if(error){toast('❌ '+error.message);return}
+    toast('👑 PlayZone Premium activé gratuitement !');await loadAll();return;
+  }
+  launchPay('premium',null,null,1965,null);
+}
 
 async function openNotifs(){const inc=S.reqs.filter(r=>!r.sent);openM(`<h3>🔔 Notifications</h3><div style="display:grid;gap:8px;margin-top:10px">${inc.map(r=>{const p=S.players.find(x=>x.id===r.uid);return `<div class="card" style="padding:10px;display:flex;justify-content:space-between;align-items:center"><span>🤝 <strong>${p?p.username:'Joueur'}</strong></span><div style="display:flex;gap:5px"><button class="btn btn-p btn-sm" onclick="respFr('${r.fid}',1)">✔</button><button class="btn btn-s btn-sm" onclick="respFr('${r.fid}',0)">✕</button></div></div>`}).join('')}${S.notifs.map(n=>`<div class="card" style="padding:10px;font-size:.82rem">${n.message}</div>`).join('')||'<p style="color:var(--mut)">Aucune notification.</p>'}</div>`);if(S.user)await sb.from('notifications').update({is_read:true}).eq('user_id',S.user.id).eq('is_read',false)}
 async function respFr(fid,ok){if(ok)await sb.from('friendships').update({status:'accepted'}).eq('id',fid);else await sb.from('friendships').delete().eq('id',fid);closeM();loadAll()}
