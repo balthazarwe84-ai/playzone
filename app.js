@@ -34,8 +34,15 @@ const FREE_BNS=[
   {id:'fg4',l:'Mint (F)',css:'linear-gradient(135deg,#064e3b,#2dd4bf,#a7f3d0)'},
   {id:'fg5',l:'Galaxy (F)',css:'linear-gradient(135deg,#1e1b4b,#c084fc,#f472b6)'}
 ];
+const FREE_CLAN_AVS=[
+  {id:'cf1',n:'Bouclier Bleu',ico:'🛡️',c1:'#00e5ff',c2:'#2563eb'},
+  {id:'cf2',n:'Flamme Rouge',ico:'🔥',c1:'#f97316',c2:'#dc2626'},
+  {id:'cf3',n:'Étoile Violette',ico:'⚡',c1:'#a855f7',c2:'#ec4899'}
+];
+const C_ICO=['🦁','🐉','🐺','🔥','💀','🦅','🥷','🐯','🐍','👑','⚡','🛡️','🐆','🦅','🔱','🦊','⚔️','🏺','🦈','🗡️','🌌','🐻','🦂','🪽','😈','🦊','🪖','❄️','⭐','💎'];
+const C_COL=['#fbbf24','#ef4444','#00e5ff','#f97316','#a855f7','#38bdf8','#ff2e93','#10b981'];
 
-const S={user:null,me:null,players:[],shop:[],inv:[],friends:[],reqs:[],blocked:[],notifs:[],clans:[],memberships:[],tournaments:[],entries:[],chatId:null,msgs:[],availOnly:false,shopCat:'all'};
+const S={user:null,me:null,players:[],shop:[],inv:[],friends:[],reqs:[],blocked:[],notifs:[],clans:[],memberships:[],tournaments:[],entries:[],chatId:null,msgs:[],activeClanId:null,clanMsgs:[],clanMembers:[],availOnly:false,shopCat:'all'};
 let sb=null,_pendingPay=null,rtSub=null;
 const flagOf=cn=>(COUNTRIES.find(x=>x.n===cn)||{f:'🌍'}).f;
 const isAdmin=()=>!!(S.user&&(S.user.email||'').toLowerCase()===ADMIN_EMAIL);
@@ -48,6 +55,7 @@ function go(id,i){
   document.querySelectorAll('.bnav').forEach((b,k)=>b.classList.toggle('active',k===i));
   if(id==='profile')renderProfileForm();
   if(id==='social')drawChat();
+  if(id==='clans')drawClans();
 }
 
 function avHtml(id){
@@ -56,7 +64,15 @@ function avHtml(id){
   const a=FREE_AVS.find(x=>x.id===id)||{id,g:'boy',bg:'#141126',c1:'#00e5ff',c2:'#ff2e93',h:'#a78bfa',v:'#00e5ff'},girl=a.g==='girl';
   return `<svg viewBox="0 0 100 100"><defs><linearGradient id="g${a.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${a.c1}"/><stop offset="100%" stop-color="${a.c2}"/></linearGradient></defs><rect width="100" height="100" fill="${a.bg}"/><circle cx="50" cy="50" r="42" fill="url(#g${a.id})" opacity=".24"/><path d="M18 100C20 74 80 74 82 100Z" fill="url(#g${a.id})"/>${girl?`<path d="M25 45Q22 80 33 84L67 84Q78 80 75 45Z" fill="${a.h}" opacity=".85"/>`:''}<circle cx="50" cy="46" r="22" fill="#f8d9c6"/><path d="M27 42Q32 16 52 18Q72 18 73 42Q63 30 50 32Q37 30 27 42Z" fill="${a.h}"/><rect x="32" y="40" width="36" height="11" rx="5" fill="#0b1120" stroke="${a.v}" stroke-width="2"/><circle cx="42" cy="45.5" r="2.5" fill="${a.v}"/><circle cx="58" cy="45.5" r="2.5" fill="${a.v}"/></svg>`;
 }
-function bnHtml(id,h=94){
+function clanAvHtml(id){
+  const it=S.shop.find(x=>x.id===id);
+  if(it?.media_url)return `<img src="${it.media_url}" style="width:100%;height:100%;object-fit:cover"/>`;
+  const fc=FREE_CLAN_AVS.find(x=>x.id===id);
+  if(fc)return `<div style="width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(135deg,${fc.c1},${fc.c2});font-size:1.5rem">${fc.ico}</div>`;
+  const idx=Math.max(0,(parseInt((id||'pc1').replace('pc',''),10)||1)-1);
+  return `<div style="width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(135deg,${C_COL[idx%8]},#0f172a);font-size:1.55rem">${C_ICO[idx%30]}</div>`;
+}
+function bnHtml(id,h=106){
   const it=S.shop.find(x=>x.id===id);
   if(it?.media_url)return `<div class="banner" style="height:${h}px;background:#070a13"><img src="${it.media_url}"/><span class="vtag">★ BOUTIQUE</span></div>`;
   const fb=FREE_BNS.find(x=>x.id===id);
