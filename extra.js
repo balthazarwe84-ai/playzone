@@ -101,18 +101,29 @@ async function addFriend(pid){
   toast('🤝 Demande envoyée !');loadAll();
 }
 
+function fmtExp(iso){
+  if(!iso)return 'Terminé';
+  const sec=Math.floor((new Date(iso).getTime()-Date.now())/1000);
+  if(sec<=0)return 'Expiré';
+  const d=Math.floor(sec/86400),h=Math.floor((sec%86400)/3600),m=Math.floor((sec%3600)/60),s=sec%60,p=n=>String(n).padStart(2,'0');
+  return d>0?`${d}j ${p(h)}h ${p(m)}m ${p(s)}s`:`${p(h)}:${p(m)}:${p(s)}`;
+}
+setInterval(()=>{document.querySelectorAll('.cd-tmr').forEach(el=>{el.textContent=fmtExp(el.dataset.exp)})},1000);
+
 function setShopCat(c,b){S.shopCat=c;document.querySelectorAll('#shop-tabs button').forEach(x=>x.className='btn btn-s btn-sm');b.className='btn btn-p btn-sm';drawShop()}
 function drawShop(){
-  const adm=isAdmin(),items=S.shop.filter(x=>S.shopCat==='all'||x.type===S.shopCat);
+  const adm=isAdmin(),now=Date.now();
+  const items=S.shop.filter(x=>(S.shopCat==='all'||x.type===S.shopCat)&&(!x.is_limited||!x.expires_at||new Date(x.expires_at).getTime()>now)).sort((a,b)=>(b.is_limited?1:0)-(a.is_limited?1:0));
   document.getElementById('sgrid').innerHTML=items.map(it=>{
     const own=S.inv.includes(it.id);
     let prev='';
-    if(it.type==='avatar')prev=`<div style="height:106px;display:grid;place-items:center;background:#080c19;position:relative"><div class="av" style="width:74px;height:74px;border-color:var(--acc)">${avHtml(it.id)}</div><span class="vtag" style="position:absolute;bottom:7px;right:7px">${it.gender==='boy'?'👦 GARÇON':'👧 FILLE'}</span></div>`;
-    else if(it.type==='clan_avatar')prev=`<div style="height:106px;display:grid;place-items:center;background:#090d1c;position:relative"><div style="width:74px;height:74px;border-radius:18px;overflow:hidden;border:2.5px solid var(--gold)">${clanAvHtml(it.id)}</div><span class="vtag" style="position:absolute;bottom:7px;right:7px">🛡️ CLAN</span></div>`;
+    if(it.type==='avatar')prev=`<div style="height:106px;display:grid;place-items:center;background:#080c19;position:relative"><div class="av" style="width:74px;height:74px;border-color:var(--acc)">${avHtml(it.id)}</div><span class="vtag" style="position:absolute;bottom:7px;right:7px">${it.is_limited?'⏰ LIMITÉ':(it.gender==='boy'?'👦 GARÇON':'👧 FILLE')}</span></div>`;
+    else if(it.type==='clan_avatar')prev=`<div style="height:106px;display:grid;place-items:center;background:#090d1c;position:relative"><div style="width:74px;height:74px;border-radius:18px;overflow:hidden;border:2.5px solid var(--gold)">${clanAvHtml(it.id)}</div><span class="vtag" style="position:absolute;bottom:7px;right:7px">${it.is_limited?'⏰ LIMITÉ':'🛡️ CLAN'}</span></div>`;
     else prev=bnHtml(it.id,106);
     const buyTxt=own?'✅ Débloqué':(adm?'👑 Gratuit (Dev)':'🛒 Acheter');
-    return `<div class="card">${prev}<div style="padding:13px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><strong>${it.name}</strong><span class="pill" style="background:rgba(251,191,36,.18);color:#fde68a">${adm?'👑 0 €':Number(it.price_eur).toFixed(2)+' €'}</span></div><div style="font-size:.73rem;color:#6ee7b7;margin-bottom:10px">♾️ Permanent • ${adm?'Gratuit Développeur':it.price_xof+' FCFA'}</div><div style="display:flex;gap:7px"><button class="btn ${own?'btn-s':(adm?'btn-g':'btn-p')} btn-sm" style="flex:1" onclick="startBuy('${it.id}','${it.type}',${it.price_xof},0)">${buyTxt}</button><button class="btn btn-a btn-sm" onclick="startBuy('${it.id}','${it.type}',${it.price_xof},1)">🎁 Offrir</button></div></div></div>`;
-  }).join('');
+    const subTxt=it.is_limited?`<span style="color:#fda4af;font-weight:700">⏳ Fin dans : <span class="cd-tmr" data-exp="${it.expires_at}">${fmtExp(it.expires_at)}</span></span>`:`♾️ Permanent • ${adm?'Gratuit Développeur':it.price_xof+' FCFA'}`;
+    return `<div class="card" style="${it.is_limited?'border-color:rgba(255,46,147,.55)':''}">${prev}<div style="padding:13px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><strong>${it.name}</strong><span class="pill" style="background:rgba(251,191,36,.18);color:#fde68a">${adm?'👑 0 €':Number(it.price_eur).toFixed(2)+' €'}</span></div><div style="font-size:.73rem;color:#6ee7b7;margin-bottom:10px">${subTxt}</div><div style="display:flex;gap:7px"><button class="btn ${own?'btn-s':(adm?'btn-g':'btn-p')} btn-sm" style="flex:1" onclick="startBuy('${it.id}','${it.type}',${it.price_xof},0)">${buyTxt}</button><button class="btn btn-a btn-sm" onclick="startBuy('${it.id}','${it.type}',${it.price_xof},1)">🎁 Offrir</button></div></div></div>`;
+  }).join('')||'<p style="color:var(--mut)">Aucun article dans cette catégorie.</p>';
 }
 
 async function startBuy(itemId,itemType,xof,isGift){
