@@ -74,7 +74,10 @@ function clanAvHtml(id){
 }
 function bnHtml(id,h=106){
   const it=S.shop.find(x=>x.id===id);
-  if(it?.media_url)return `<div class="banner" style="height:${h}px;background:#070a13"><img src="${it.media_url}"/><span class="vtag">★ BOUTIQUE</span></div>`;
+  if(it?.media_url){
+    const m=it.is_video?`<video src="${it.media_url}" autoplay loop muted playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>`:`<img src="${it.media_url}"/>`;
+    return `<div class="banner" style="height:${h}px;background:#070a13">${m}<span class="vtag">${it.is_limited?'⏰ LIMITÉ':'★ BOUTIQUE'}</span></div>`;
+  }
   const fb=FREE_BNS.find(x=>x.id===id);
   return `<div class="banner" style="height:${h}px;background:${fb?fb.css:'linear-gradient(125deg,#1e103c,#7c3aed,#ff2e93,#00e5ff)'}">${it?`<span class="vtag">${it.name}</span>`:''}</div>`;
 }
@@ -89,7 +92,8 @@ function drawHeader(){
   const bar=document.getElementById('auth-bar');
   if(!S.user){bar.innerHTML='<button class="btn btn-p btn-sm" onclick="openAuthModal(\'login\')">🔑 Connexion</button>';return}
   const unread=S.notifs.filter(n=>!n.is_read).length+S.reqs.filter(r=>!r.sent).length;
-  bar.innerHTML=`<button class="ibtn" onclick="openNotifs()">🔔<span class="bdot">${unread}</span></button><button class="ibtn" onclick="openSec()">🔐</button><button class="ibtn" onclick="logout()" title="Déconnexion">🚪</button>`;
+  const adm=isAdmin()?`<button class="btn btn-g btn-sm" onclick="openAdminRoom()">👑 Contrôle</button>`:'';
+  bar.innerHTML=`${adm}<button class="ibtn" onclick="openNotifs()">🔔<span class="bdot">${unread}</span></button><button class="ibtn" onclick="openSec()">🔐</button><button class="ibtn" onclick="logout()" title="Déconnexion">🚪</button>`;
 }
 function openM(h){document.getElementById('mbody').innerHTML=`<div style="display:flex;justify-content:flex-end"><button class="btn btn-s btn-sm" onclick="closeM()">✕</button></div>`+h;document.getElementById('mback').classList.add('open')}
 function closeM(){document.getElementById('mback').classList.remove('open')}
