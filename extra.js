@@ -110,10 +110,21 @@ function fmtExp(iso){
 }
 setInterval(()=>{document.querySelectorAll('.cd-tmr').forEach(el=>{el.textContent=fmtExp(el.dataset.exp)})},1000);
 
-function setShopCat(c,b){S.shopCat=c;document.querySelectorAll('#shop-tabs button').forEach(x=>x.className='btn btn-s btn-sm');b.className='btn btn-p btn-sm';drawShop()}
+function setShopCat(c,b){
+  S.shopCat=c;
+  document.querySelectorAll('#shop-tabs button').forEach(x=>{x.className='btn btn-s btn-sm';x.style.flexShrink='0'});
+  b.className='btn btn-p btn-sm';b.style.flexShrink='0';
+  drawShop();
+}
 function drawShop(){
   const adm=isAdmin(),now=Date.now();
-  const items=S.shop.filter(x=>(S.shopCat==='all'||x.type===S.shopCat)&&(!x.is_limited||!x.expires_at||new Date(x.expires_at).getTime()>now)).sort((a,b)=>(b.is_limited?1:0)-(a.is_limited?1:0));
+  const items=S.shop.filter(x=>{
+    const active=!x.is_limited||!x.expires_at||new Date(x.expires_at).getTime()>now;
+    if(!active)return false;
+    if(S.shopCat==='limited')return !!x.is_limited;
+    return S.shopCat==='all'||x.type===S.shopCat;
+  }).sort((a,b)=>(b.is_limited?1:0)-(a.is_limited?1:0));
+
   document.getElementById('sgrid').innerHTML=items.map(it=>{
     const own=S.inv.includes(it.id);
     let prev='';
@@ -123,7 +134,7 @@ function drawShop(){
     const buyTxt=own?'✅ Débloqué':(adm?'👑 Gratuit (Dev)':'🛒 Acheter');
     const subTxt=it.is_limited?`<span style="color:#fda4af;font-weight:700">⏳ Fin dans : <span class="cd-tmr" data-exp="${it.expires_at}">${fmtExp(it.expires_at)}</span></span>`:`♾️ Permanent • ${adm?'Gratuit Développeur':it.price_xof+' FCFA'}`;
     return `<div class="card" style="${it.is_limited?'border-color:rgba(255,46,147,.55)':''}">${prev}<div style="padding:13px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><strong>${it.name}</strong><span class="pill" style="background:rgba(251,191,36,.18);color:#fde68a">${adm?'👑 0 €':Number(it.price_eur).toFixed(2)+' €'}</span></div><div style="font-size:.73rem;color:#6ee7b7;margin-bottom:10px">${subTxt}</div><div style="display:flex;gap:7px"><button class="btn ${own?'btn-s':(adm?'btn-g':'btn-p')} btn-sm" style="flex:1" onclick="startBuy('${it.id}','${it.type}',${it.price_xof},0)">${buyTxt}</button><button class="btn btn-a btn-sm" onclick="startBuy('${it.id}','${it.type}',${it.price_xof},1)">🎁 Offrir</button></div></div></div>`;
-  }).join('')||'<p style="color:var(--mut)">Aucun article dans cette catégorie.</p>';
+  }).join('')||`<p style="color:var(--mut)">${S.shopCat==='limited'?'⏰ Aucune offre limitée en cours pour le moment.':'Aucun article dans cette catégorie.'}</p>`;
 }
 
 async function startBuy(itemId,itemType,xof,isGift){
