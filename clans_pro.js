@@ -164,12 +164,31 @@ async function sendClanFile(inp){
 
 async function openClanMembers(cid,isOwner){
   const {data}=await sb.from('clan_members').select('*').eq('clan_id',cid);
-  openM(`<h3>Membres du clan (${(data||[]).length})</h3><div style="display:grid;gap:8px;margin-top:12px">${(data||[]).map(m=>{
-    const p=S.players.find(x=>x.id===m.user_id),nm=m.user_id===S.user.id?S.me.username:(p?p.username:'Joueur');
+  openM(`<h3 style="display:flex;align-items:center;gap:7px">${ico('users',18)}Membres du clan (${(data||[]).length})</h3>
+  <div style="display:grid;gap:9px;margin-top:12px">${(data||[]).map(m=>{
+    const p=S.players.find(x=>x.id===m.user_id),isMe=m.user_id===S.user.id;
+    const nm=isMe?S.me.username:(p?p.username:'Joueur'),lvl=isMe?S.me.level:(p?p.level:1),avId=isMe?S.me.avatar_id:(p?p.avatar_id:'b1');
     const roleTxt=m.role==='leader'?'Chef':(m.role==='officer'?'Officier':'Membre');
-    return `<div class="card" style="padding:10px;display:flex;justify-content:space-between;align-items:center;gap:6px">
-      <span><strong>${nm}</strong> <span style="font-size:.73rem;color:var(--pri)">• ${roleTxt}</span></span>
-      ${isOwner&&m.user_id!==S.user.id?`<div style="display:flex;gap:5px"><button class="btn btn-s btn-sm" onclick="setClanRole('${cid}','${m.user_id}','${m.role==='officer'?'member':'officer'}')">${ico('star',14)}</button><button class="btn btn-s btn-sm" style="color:#f87171" onclick="kickClan('${cid}','${m.user_id}')">${ico('x',14)}</button></div>`:''}
+    const isFr=S.friends.includes(m.user_id),req=S.reqs.find(r=>r.uid===m.user_id);
+    let fBtn='';
+    if(!isMe){
+      if(isFr)fBtn=`<span class="tag" style="color:#6ee7b7">Ami</span>`;
+      else if(req&&req.sent)fBtn=`<span class="tag">Demande envoyée</span>`;
+      else if(req&&!req.sent)fBtn=`<button class="btn btn-p btn-sm" onclick="openNotifs()">Répondre</button>`;
+      else fBtn=`<button class="btn btn-p btn-sm" onclick="addFriend('${m.user_id}').then(()=>openClanMembers('${cid}',${isOwner}))">+ Ajouter</button>`;
+    }
+    return `<div class="card" style="padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <div style="display:flex;align-items:center;gap:10px;cursor:pointer;flex:1;min-width:0" onclick="openPlayerProfile('${m.user_id}')">
+        <div class="av" style="width:44px;height:44px;border-radius:12px;border-width:2px">${avHtml(avId)}</div>
+        <div style="min-width:0">
+          <strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${nm}</strong>
+          <div style="font-size:.72rem;color:var(--pri)">Niv. ${lvl} • ${roleTxt}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:5px;align-items:center;flex-shrink:0">
+        ${fBtn}
+        ${isOwner&&!isMe?`<button class="btn btn-s btn-sm" onclick="setClanRole('${cid}','${m.user_id}','${m.role==='officer'?'member':'officer'}')">${ico('star',14)}</button><button class="btn btn-s btn-sm" style="color:#f87171" onclick="kickClan('${cid}','${m.user_id}')">${ico('x',14)}</button>`:''}
+      </div>
     </div>`;
   }).join('')}</div>`);
 }
