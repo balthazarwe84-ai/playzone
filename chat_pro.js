@@ -1,4 +1,4 @@
-const STICKERS=['gamepad-2','🔥','🏆','👑','💀','⚡','😂','❤️','🎯','🛡️','🚀','💎'];
+const STICKERS=['🤣','🔥','🏆','👑','💀','⚡','😂','❤️','🎯','🛡️','🚀','💎'];
 let _rec=null,_recChunks=[],_recTarget=null;
 let _callChan=null,_outChan=null,_pc=null,_localStream=null,_callPeer=null,_muted=false,_pendingOffer=null;
 
