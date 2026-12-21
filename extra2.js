@@ -36,9 +36,17 @@ async function buyPremium(){
 
 function openFriendsList(){
   if(!S.user){openAuthModal('login');return}
+  openM(`<h3 style="display:flex;align-items:center;gap:7px">${ico('users',18)}Liste d'amis (${S.friends.length})</h3>
+  <input id="fr-q" placeholder="Rechercher un ami par pseudo..." oninput="renderFriendsRows()" style="margin:12px 0 10px" />
+  <div id="fr-rows" style="display:grid;gap:9px"></div>`);
+  renderFriendsRows();
+}
+
+function renderFriendsRows(){
+  const box=document.getElementById('fr-rows');if(!box)return;
+  const q=(document.getElementById('fr-q')?.value||'').toLowerCase();
   const flagSvg='<svg class="ico" style="width:14px;height:14px" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/></svg>';
-  const rows=S.friends.map(fid=>{
-    const f=S.players.find(p=>p.id===fid);if(!f)return '';
+  const rows=S.friends.map(fid=>S.players.find(p=>p.id===fid)).filter(f=>f&&(!q||f.username.toLowerCase().includes(q))).map(f=>{
     const dispo=f.is_available&&f.share_availability;
     return `<div class="card" style="padding:11px;display:flex;flex-direction:column;gap:9px">
       <div style="display:flex;align-items:center;gap:10px;cursor:pointer" onclick="openPlayerProfile('${f.id}')">
@@ -56,8 +64,9 @@ function openFriendsList(){
       </div>
     </div>`;
   }).join('');
-  openM(`<h3 style="display:flex;align-items:center;gap:7px">${ico('users',18)}Liste d'amis (${S.friends.length})</h3><div style="display:grid;gap:9px;margin-top:12px">${rows||'<p style="color:var(--mut);font-size:.84rem">Aucun ami pour le moment. Va dans Joueurs pour en ajouter !</p>'}</div>`);
+  box.innerHTML=rows||`<p style="color:var(--mut);font-size:.84rem">${q?'Aucun ami trouvé avec ce pseudo.':'Aucun ami pour le moment. Va dans Joueurs pour en ajouter !'}</p>`;
 }
+
 async function reportFriend(fid){
   if(!confirm('Signaler cet utilisateur à la modération PlayZone ?'))return;
   await sb.from('reports').insert({reporter_id:S.user.id,reported_id:fid,reason:'Signalé depuis la liste d’amis'});
