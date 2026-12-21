@@ -12,19 +12,19 @@
 </head>
 <body>
 <header>
-  <div class="logo"><div class="logo-i">🎮</div>PLAYZONE</div>
+  <div class="logo"><div class="logo-i"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg></div>PLAYZONE</div>
   <nav class="dnav">
-    <button class="npill active" onclick="go('discover',0)">🌍 Joueurs</button>
-    <button class="npill" onclick="go('shop',1)">🛒 Boutique</button>
-    <button class="npill" onclick="go('clans',2)">🛡️ Clans & Tournois</button>
-    <button class="npill" onclick="go('social',3)">💬 Messagerie</button>
-    <button class="npill" onclick="go('profile',4)">👤 Profil</button>
+    <button class="npill active" onclick="go('discover',0)"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>Joueurs</button>
+    <button class="npill" onclick="go('shop',1)"><svg class="ico" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/></svg>Boutique</button>
+    <button class="npill" onclick="go('clans',2)"><svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Clans</button>
+    <button class="npill" onclick="go('social',3)"><svg class="ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Messages</button>
+    <button class="npill" onclick="go('profile',4)"><svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profil</button>
   </nav>
   <div style="display:flex;gap:7px;align-items:center" id="auth-bar"></div>
 </header>
 <div id="toasts"></div>
 <div id="call-bar" class="call-bar">
-  <div><strong id="call-who">📞 Appel vocal</strong><div id="call-st" style="font-size:.76rem;color:#a5f3fc">Connexion...</div></div>
+  <div><strong id="call-who">Appel vocal</strong><div id="call-st" style="font-size:.76rem;color:#a5f3fc">Connexion...</div></div>
   <div style="display:flex;gap:7px" id="call-acts"></div>
 </div>
 <audio id="remote-audio" autoplay></audio>
@@ -32,82 +32,79 @@
 <main>
   <section id="v-discover" class="view active">
     <div class="hero">
-      <div><div style="font-size:.72rem;font-weight:800;color:var(--pri);letter-spacing:1px">⚡ ARÈNE GAMING INTERNATIONALE</div><div style="font-size:1.15rem;font-weight:900;margin:3px 0">Trouve ta squad, domine les tournois</div><div style="font-size:.8rem;color:#cbd5e1">Connecte-toi avec des joueurs du monde entier, en direct.</div></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-p btn-sm" onclick="go('shop',1)">🛒 Boutique</button><button class="btn btn-a btn-sm" onclick="go('clans',2)">🛡️ Clans & Tournois</button></div>
+      <div><div style="font-size:.72rem;font-weight:800;color:var(--pri);letter-spacing:1px">ARÈNE GAMING INTERNATIONALE</div><div style="font-size:1.15rem;font-weight:900;margin:3px 0">Trouve ta squad, domine les tournois</div><div style="font-size:.8rem;color:#cbd5e1">Connecte-toi avec des joueurs du monde entier, en direct.</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-p btn-sm" onclick="go('shop',1)">Boutique</button><button class="btn btn-a btn-sm" onclick="go('clans',2)">Clans & Tournois</button></div>
     </div>
-    <div class="stitle"><span>🌍 Joueurs connectés</span><span class="pill" id="pcnt">Chargement...</span></div>
-    <div class="filters"><input id="fq" placeholder="🔍 Pseudo..." oninput="drawPlayers()" /><select id="fg" onchange="drawPlayers()"></select><select id="fc" onchange="drawPlayers()"></select><select id="fl" onchange="drawPlayers()"></select><div class="chip" id="favail" onclick="toggleAvailFilter()">🟢 Prêt à jouer</div></div>
+    <div class="stitle"><span><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20"/></svg>Joueurs connectés</span><span class="pill" id="pcnt">Chargement...</span></div>
+    <div class="filters"><input id="fq" placeholder="Rechercher un pseudo..." oninput="drawPlayers()" /><select id="fg" onchange="drawPlayers()"></select><select id="fc" onchange="drawPlayers()"></select><select id="fl" onchange="drawPlayers()"></select><div class="chip" id="favail" onclick="toggleAvailFilter()">Prêt à jouer</div></div>
     <div class="grid" id="pgrid"></div>
   </section>
 
   <section id="v-shop" class="view">
-    <div class="stitle"><span>🛒 Boutique PlayZone & Cadeaux</span><button id="admin-up-btn" class="btn btn-g btn-sm" style="display:none" onclick="openMediaUploader()">👑 Charger mes photos (Dev)</button></div>
-    <div class="lim"><div><div style="font-size:.73rem;font-weight:800;color:var(--pri)">♾️ COLLECTION PERMANENTE ILLIMITÉE</div><div style="font-size:1.05rem;font-weight:900;margin:3px 0">🔥 Avatars, Bannières & 30 Photos de Clans</div><div style="font-size:.8rem;color:#cbd5e1">Paiement sécurisé Visa • Mastercard • Mobile Money</div></div><span class="pill">⏳ Offres limitées en haut !</span></div>
+    <div class="stitle"><span><svg class="ico" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18"/></svg>Boutique PlayZone</span><button id="admin-up-btn" class="btn btn-g btn-sm" style="display:none" onclick="openMediaUploader()">Charger mes photos</button></div>
+    <div class="lim"><div><div style="font-size:.73rem;font-weight:800;color:var(--pri)">COLLECTION PERMANENTE ILLIMITÉE</div><div style="font-size:1.05rem;font-weight:900;margin:3px 0">Avatars, Bannières & 30 Photos de Clans</div><div style="font-size:.8rem;color:#cbd5e1">Paiement sécurisé Visa • Mastercard • Mobile Money</div></div><span class="pill">Offres limitées en haut</span></div>
     <div style="display:flex;gap:7px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px" id="shop-tabs">
-      <button class="btn btn-p btn-sm" style="flex-shrink:0" onclick="setShopCat('all',this)">✨ Tout</button>
-      <button class="btn btn-s btn-sm" style="flex-shrink:0" onclick="setShopCat('avatar',this)">🎭 Avatars</button>
-      <button class="btn btn-s btn-sm" style="flex-shrink:0" onclick="setShopCat('banner',this)">🖼️ Bannières</button>
-      <button class="btn btn-s btn-sm" style="flex-shrink:0" onclick="setShopCat('clan_avatar',this)">🛡️ Photos Clans</button>
-      <button class="btn btn-s btn-sm" style="flex-shrink:0" onclick="setShopCat('limited',this)">⏰ Offres limitées</button>
+      <button class="btn btn-p btn-sm" style="flex-shrink:0" onclick="setShopCat('all',this)">Tout</button>
+      <button class="btn btn-s btn-sm" style="flex-shrink:0" onclick="setShopCat('avatar',this)">Avatars</button>
+      <button class="btn btn-s btn-sm" style="flex-shrink:0" onclick="setShopCat('banner',this)">Bannières</button>
+      <button class="btn btn-s btn-sm" style="flex-shrink:0" onclick="setShopCat('clan_avatar',this)">Photos Clans</button>
+      <button class="btn btn-s btn-sm" style="flex-shrink:0" onclick="setShopCat('limited',this)">Offres limitées</button>
     </div>
     <div class="grid" id="sgrid"></div>
   </section>
 
   <section id="v-clans" class="view">
     <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
-      <button class="btn btn-p" id="tab-c" onclick="subTab('c')">🛡️ Clans</button>
-      <button class="btn btn-s" id="tab-cc" onclick="subTab('cc')">💬 Salon de mon Clan</button>
-      <button class="btn btn-s" id="tab-t" onclick="subTab('t')">🏆 Tournois</button>
+      <button class="btn btn-p" id="tab-c" onclick="subTab('c')">Clans</button>
+      <button class="btn btn-s" id="tab-cc" onclick="subTab('cc')">Salon du Clan</button>
+      <button class="btn btn-s" id="tab-t" onclick="subTab('t')">Tournois</button>
     </div>
-    <div id="pan-c"><div class="stitle"><span>🛡️ Découvrir les Clans</span><button class="btn btn-g" onclick="openCreateClan()">➕ Créer mon Clan</button></div><div class="grid" id="cgrid"></div></div>
+    <div id="pan-c"><div class="stitle"><span><svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Découvrir les Clans</span><button class="btn btn-g" onclick="openCreateClan()">+ Créer mon Clan</button></div><div class="grid" id="cgrid"></div></div>
     <div id="pan-cc" style="display:none"></div>
-    <div id="pan-t" style="display:none"><div class="stitle"><span>🏆 Tournois & Classements</span><span class="tag">🌍 Ouvert à tous niveaux</span></div><div class="grid" id="tgrid"></div></div>
+    <div id="pan-t" style="display:none"><div class="stitle"><span><svg class="ico" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>Tournois Mondiaux</span><span class="tag">Ouvert à tous niveaux</span></div><div class="grid" id="tgrid"></div></div>
   </section>
 
   <section id="v-social" class="view">
-    <div class="stitle"><span>💬 Messagerie & Appels Vocaux</span><button class="btn btn-s btn-sm" onclick="openNotifs()">👥 Demandes d'amis</button></div>
+    <div class="stitle"><span><svg class="ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Messagerie & Appels</span><button class="btn btn-s btn-sm" onclick="openNotifs()">Demandes d'amis</button></div>
     <div class="chat-wrap">
       <div class="friends-strip" id="cflist"></div>
       <div class="cwin">
         <div style="padding:11px 13px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;gap:6px">
           <strong id="chhead">Sélectionne un ami</strong>
           <div style="display:flex;gap:6px">
-            <button class="btn btn-p btn-sm" onclick="startVoiceCall()" title="Appel vocal">📞 Appeler</button>
-            <button class="btn btn-s btn-sm" onclick="reportActive()">🚩</button>
-            <button class="btn btn-s btn-sm" onclick="blockActive()">🚫</button>
+            <button class="btn btn-p btn-sm" onclick="startVoiceCall()" title="Appel vocal"><svg class="ico" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Appeler</button>
+            <button class="btn btn-s btn-sm" onclick="reportActive()" title="Signaler"><svg class="ico" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/></svg></button>
+            <button class="btn btn-s btn-sm" onclick="blockActive()" title="Bloquer"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg></button>
           </div>
         </div>
         <div class="cmsgs" id="cmsgs"></div>
-        <div class="stk-pop" id="stk-pop"></div>
         <form class="cbar" onsubmit="sendMsg(event)">
           <div class="cbar-tools">
-            <label class="ibtn" title="Envoyer une photo">📸<input type="file" accept="image/*" hidden onchange="sendChatFile(this,'image')"/></label>
-            <button type="button" class="ibtn" onclick="toggleStickers()" title="Stickers">🎮</button>
-            <label class="ibtn" title="Pièce jointe">📎<input type="file" hidden onchange="sendChatFile(this,'file')"/></label>
-            <button type="button" class="ibtn" id="pm-rec" onclick="toggleRec('pm')" title="Message vocal">🎙️</button>
+            <label class="ibtn" title="Envoyer une photo"><svg class="ico" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><input type="file" accept="image/*" hidden onchange="sendChatFile(this,'image')"/></label>
+            <button type="button" class="ibtn" id="pm-rec" onclick="toggleRec('pm')" title="Message vocal"><svg class="ico" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg></button>
           </div>
-          <input id="cinput" style="flex:1;min-width:120px" placeholder="Message ou ID de jeu..." />
-          <button class="btn btn-p btn-sm" type="submit">➤</button>
+          <input id="cinput" style="flex:1;min-width:90px" placeholder="Message ou ID de jeu..." />
+          <button class="btn btn-p btn-sm" type="submit" title="Envoyer"><svg class="ico" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
         </form>
       </div>
     </div>
   </section>
 
   <section id="v-profile" class="view">
-    <div class="stitle"><span>👤 Mon Profil Joueur</span><div style="display:flex;gap:8px"><button class="btn btn-a btn-sm" onclick="buyPremium()">⭐ Premium</button><button class="btn btn-s btn-sm" onclick="openSec()">🔐 Sécurité</button></div></div>
-    <div id="profile-guest" class="card" style="padding:24px;text-align:center;display:none"><h3>Connecte-toi pour personnaliser ton profil !</h3><p style="font-size:.85rem;color:var(--mut);margin:8px 0 16px">Crée ton compte gratuit par email pour jouer avec le monde entier.</p><button class="btn btn-p" onclick="openAuthModal('signup')">🚀 Créer un compte / Se connecter</button></div>
+    <div class="stitle"><span><svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Mon Profil Joueur</span><div style="display:flex;gap:8px"><button class="btn btn-a btn-sm" onclick="buyPremium()">Premium</button><button class="btn btn-s btn-sm" onclick="openSec()">Sécurité</button></div></div>
+    <div id="profile-guest" class="card" style="padding:24px;text-align:center;display:none"><h3>Connecte-toi pour personnaliser ton profil !</h3><p style="font-size:.85rem;color:var(--mut);margin:8px 0 16px">Crée ton compte gratuit par email pour jouer avec le monde entier.</p><button class="btn btn-p" onclick="openAuthModal('signup')">Créer un compte / Se connecter</button></div>
     <div id="profile-body" style="display:none">
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
         <div class="card" id="myprev"></div>
         <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:11px">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px"><div><label style="font-size:.73rem;color:var(--mut)">Pseudonyme</label><input id="epseudo" /></div><div><label style="font-size:.73rem;color:var(--mut)">Genre</label><select id="egender" onchange="onGenderChange(this.value)"><option value="boy">👦 Garçon (5 animés)</option><option value="girl">👧 Fille (5 animés)</option></select></div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px"><div><label style="font-size:.73rem;color:var(--mut)">Pseudonyme</label><input id="epseudo" /></div><div><label style="font-size:.73rem;color:var(--mut)">Genre</label><select id="egender" onchange="onGenderChange(this.value)"><option value="boy">Garçon (5 animés)</option><option value="girl">Fille (5 animés)</option></select></div></div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px"><div><label style="font-size:.73rem;color:var(--mut)">Pays</label><select id="ecountry"></select></div><div><label style="font-size:.73rem;color:var(--mut)">Langue</label><select id="elang"></select></div></div>
           <div><label style="font-size:.73rem;color:var(--mut)">Description</label><textarea rows="2" id="ebio"></textarea></div>
           <div class="chip" id="myavail" onclick="S.me.is_available=!S.me.is_available;renderProfileForm()"></div>
-          <div><div style="font-size:.8rem;font-weight:700;margin-bottom:6px">🎮 Mes jeux préférés</div><div style="display:flex;flex-wrap:wrap;gap:5px" id="mygames"></div></div>
-          <div><div style="font-size:.8rem;font-weight:700;margin-bottom:6px">🎭 Avatars (<span id="glbl"></span> + Boutique)</div><div class="pgrid" id="avpick"></div></div>
-          <div><div style="font-size:.8rem;font-weight:700;margin-bottom:6px">🖼️ Bannières (10 gratuites + Boutique)</div><div class="pgrid" id="bnpick"></div></div>
-          <button class="btn btn-p" onclick="saveProfile()">💾 Enregistrer mes modifications</button>
+          <div><div style="font-size:.8rem;font-weight:700;margin-bottom:6px">Mes jeux préférés</div><div style="display:flex;flex-wrap:wrap;gap:5px" id="mygames"></div></div>
+          <div><div style="font-size:.8rem;font-weight:700;margin-bottom:6px">Avatars (<span id="glbl"></span> + Boutique)</div><div class="pgrid" id="avpick"></div></div>
+          <div><div style="font-size:.8rem;font-weight:700;margin-bottom:6px">Bannières (10 gratuites + Boutique)</div><div class="pgrid" id="bnpick"></div></div>
+          <button class="btn btn-p" onclick="saveProfile()">Enregistrer mes modifications</button>
         </div>
       </div>
     </div>
@@ -116,11 +113,11 @@
   <section id="v-admin" class="view"></section>
 </main>
 <nav class="bnav-bar">
-  <button class="bnav active" onclick="go('discover',0)"><span>🌍</span>Joueurs</button>
-  <button class="bnav" onclick="go('shop',1)"><span>🛒</span>Boutique</button>
-  <button class="bnav" onclick="go('clans',2)"><span>🛡️</span>Clans</button>
-  <button class="bnav" onclick="go('social',3)"><span>💬</span>Messages</button>
-  <button class="bnav" onclick="go('profile',4)"><span>👤</span>Profil</button>
+  <button class="bnav active" onclick="go('discover',0)"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20"/></svg>Joueurs</button>
+  <button class="bnav" onclick="go('shop',1)"><svg class="ico" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/></svg>Boutique</button>
+  <button class="bnav" onclick="go('clans',2)"><svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Clans</button>
+  <button class="bnav" onclick="go('social',3)"><svg class="ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Messages</button>
+  <button class="bnav" onclick="go('profile',4)"><svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profil</button>
 </nav>
 <div class="mback" id="mback" onclick="if(event.target===this)closeM()"><div class="modal" id="mbody"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
