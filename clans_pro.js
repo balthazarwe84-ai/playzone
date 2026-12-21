@@ -128,14 +128,23 @@ async function drawClanRoom(){
 
 function renderClanMsgs(){
   const b=document.getElementById('clan-msgs');if(!b)return;
+  const clan=S.clans.find(x=>x.id===S.activeClanId),isOwner=clan&&clan.owner_id===S.user.id;
   b.innerHTML=S.clanMsgs.map(m=>{
     const me=m.sender_id===S.user.id,p=S.players.find(x=>x.id===m.sender_id),who=me?'Moi':(p?p.username:'Membre');
-    let body=m.content.replace(/</g,'&lt;');
+    const del=(me||isOwner)?`<button onclick="delClanMsg('${m.id}')" style="background:none;border:none;cursor:pointer;font-size:.74rem;opacity:.8;margin-left:6px" title="Supprimer">🗑️</button>`:'';
+    let body=(m.content||'').replace(/</g,'&lt;');
     if(m.msg_type==='image'&&m.media_url)body=`<img class="chat-pic" src="${m.media_url}" onclick="window.open(this.src)"/>`;
     if(m.msg_type==='audio'&&m.media_url)body=`<audio controls src="${m.media_url}"></audio>`;
-    return `<div class="msg ${me?'me':'them'}"><div style="font-size:.67rem;opacity:.78;margin-bottom:2px">${who}</div>${body}</div>`;
+    return `<div class="msg ${me?'me':'them'}"><div style="font-size:.67rem;opacity:.82;margin-bottom:2px;display:flex;justify-content:space-between;align-items:center"><span>${who}</span>${del}</div>${body}</div>`;
   }).join('')||'<p style="color:var(--mut);text-align:center;margin-top:20px">Aucun message dans le clan. Lance la discussion ! 🔥</p>';
   b.scrollTop=b.scrollHeight;
+}
+
+async function delClanMsg(id){
+  if(!confirm('Supprimer ce message ?'))return;
+  const {error}=await sb.from('clan_messages').delete().eq('id',id);
+  if(error){toast('❌ '+error.message);return}
+  S.clanMsgs=S.clanMsgs.filter(m=>m.id!==id);renderClanMsgs();toast('🗑️ Message supprimé');
 }
 
 async function sendClanText(e){
