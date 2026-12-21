@@ -4,6 +4,8 @@ function togMyGame(g){S.me.games=S.me.games.includes(g)?S.me.games.filter(x=>x!=
 function renderProfileForm(){
   document.getElementById('profile-guest').style.display=S.me?'none':'block';
   document.getElementById('profile-body').style.display=S.me?'block':'none';
+  const fBtn=document.getElementById('btn-friends-cnt');
+  if(fBtn)fBtn.innerHTML=`${ico('users',14)}Liste d'amis (${S.friends.length})`;
   if(!S.me)return;
   const u=S.me;
   document.getElementById('epseudo').value=u.username;document.getElementById('egender').value=u.gender;
@@ -30,6 +32,42 @@ async function buyPremium(){
     toast('PlayZone Premium activé gratuitement !');await loadAll();return;
   }
   launchPay('premium',null,null,1965,null);
+}
+
+function openFriendsList(){
+  if(!S.user){openAuthModal('login');return}
+  const flagSvg='<svg class="ico" style="width:14px;height:14px" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/></svg>';
+  const rows=S.friends.map(fid=>{
+    const f=S.players.find(p=>p.id===fid);if(!f)return '';
+    const dispo=f.is_available&&f.share_availability;
+    return `<div class="card" style="padding:11px;display:flex;flex-direction:column;gap:9px">
+      <div style="display:flex;align-items:center;gap:10px;cursor:pointer" onclick="openPlayerProfile('${f.id}')">
+        <div class="av" style="width:46px;height:46px;border-radius:13px;border-width:2px">${avHtml(f.avatar_id)}<span class="sdot ${dispo?'on':'off'}"></span></div>
+        <div style="flex:1;min-width:0">
+          <strong>${flagOf(f.country)} ${f.username}</strong>
+          <div style="font-size:.73rem;color:var(--mut)">Niv. ${f.level} • ${f.country} • <span style="color:${dispo?'var(--grn)':'var(--mut)'}">${dispo?'Disponible':'Occupé'}</span></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-s btn-sm" style="flex:1" onclick="openPlayerProfile('${f.id}')">${ico('user',14)}Profil</button>
+        <button class="btn btn-p btn-sm" style="flex:1" onclick="closeM();openChatWith('${f.id}')">${ico('msg',14)}Message</button>
+        <button class="btn btn-s btn-sm" onclick="reportFriend('${f.id}')" title="Signaler">${flagSvg}</button>
+        <button class="btn btn-s btn-sm" style="color:#f87171" onclick="removeFriend('${f.id}')" title="Supprimer">${ico('trash',14)}</button>
+      </div>
+    </div>`;
+  }).join('');
+  openM(`<h3 style="display:flex;align-items:center;gap:7px">${ico('users',18)}Liste d'amis (${S.friends.length})</h3><div style="display:grid;gap:9px;margin-top:12px">${rows||'<p style="color:var(--mut);font-size:.84rem">Aucun ami pour le moment. Va dans Joueurs pour en ajouter !</p>'}</div>`);
+}
+async function reportFriend(fid){
+  if(!confirm('Signaler cet utilisateur à la modération PlayZone ?'))return;
+  await sb.from('reports').insert({reporter_id:S.user.id,reported_id:fid,reason:'Signalé depuis la liste d’amis'});
+  toast('Signalement envoyé.');
+}
+async function removeFriend(fid){
+  if(!confirm('Supprimer cet ami de ta liste ?'))return;
+  const {error}=await sb.from('friendships').delete().or(`and(requester_id.eq.${S.user.id},addressee_id.eq.${fid}),and(requester_id.eq.${fid},addressee_id.eq.${S.user.id})`);
+  if(error){toast(error.message);return}
+  toast('Ami supprimé.');await loadAll();openFriendsList();
 }
 
 function openPlayerProfile(uid){
