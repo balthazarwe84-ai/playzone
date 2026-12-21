@@ -75,8 +75,22 @@ async function loadAll(){
 function setupRealtime(){
   if(rtSub)sb.removeChannel(rtSub);
   rtSub=sb.channel('pz-live')
-    .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`receiver_id=eq.${S.user.id}`},p=>{if(S.chatId===p.new.sender_id){S.msgs.push(p.new);renderMsgs()}toast('Nouveau message privé !')})
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`receiver_id=eq.${S.user.id}`},p=>{
+      if(S.chatId===p.new.sender_id){
+        S.msgs.push(p.new);renderMsgs();
+        if(document.getElementById('v-social').classList.contains('active')&&typeof markMsgsRead==='function')markMsgsRead(S.chatId);
+      }
+      toast(p.new.msg_type==='missed_call'?'Appel manqué reçu':'Nouveau message privé !');
+    })
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages',filter:`sender_id=eq.${S.user.id}`},p=>{
+      const idx=S.msgs.findIndex(m=>m.id===p.new.id);
+      if(idx>-1){S.msgs[idx]=p.new;renderMsgs()}
+    })
+    .on('postgres_changes',{event:'DELETE',schema:'public',table:'messages'},p=>{
+      S.msgs=S.msgs.filter(m=>m.id!==p.old.id);renderMsgs();
+    })
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'clan_messages'},p=>{if(S.activeClanId===p.new.clan_id&&p.new.sender_id!==S.user.id){S.clanMsgs.push(p.new);if(typeof renderClanMsgs==='function')renderClanMsgs()}})
+    .on('postgres_changes',{event:'DELETE',schema:'public',table:'clan_messages'},p=>{S.clanMsgs=S.clanMsgs.filter(m=>m.id!==p.old.id);if(typeof renderClanMsgs==='function')renderClanMsgs()})
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:`user_id=eq.${S.user.id}`},p=>{S.notifs.unshift(p.new);drawHeader();toast(p.new.message)}).subscribe();
 }
 
