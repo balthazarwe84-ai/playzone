@@ -1,4 +1,4 @@
-const STICKERS=['🎮','🔥','🏆','👑','💀','⚡','😂','❤️','🎯','🛡️','🚀','💎'];
+const STICKERS=['gamepad-2','🔥','🏆','👑','💀','⚡','😂','❤️','🎯','🛡️','🚀','💎'];
 let _rec=null,_recChunks=[],_recTarget=null;
 let _callChan=null,_outChan=null,_pc=null,_localStream=null,_callPeer=null,_muted=false,_pendingOffer=null;
 
@@ -24,14 +24,22 @@ function renderMsgs(){
   const b=document.getElementById('cmsgs');if(!b)return;
   b.innerHTML=S.msgs.map(m=>{
     const me=m.sender_id===S.user.id;
+    const del=me?`<button onclick="delPrivMsg('${m.id}')" style="background:none;border:none;cursor:pointer;font-size:.72rem;opacity:.82;margin-left:6px" title="Supprimer">🗑️</button>`:'';
     let body=(m.content||'').replace(/</g,'&lt;');
     if(m.msg_type==='sticker')body=`<span style="font-size:2.4rem;line-height:1">${body}</span>`;
     else if(m.msg_type==='image'&&m.media_url)body=`<img class="chat-pic" src="${m.media_url}" onclick="window.open(this.src)"/>`;
     else if(m.msg_type==='audio'&&m.media_url)body=`<audio controls src="${m.media_url}"></audio>`;
     else if(m.msg_type==='file'&&m.media_url)body=`<a href="${m.media_url}" target="_blank" style="color:#fff;text-decoration:underline">📎 ${m.file_name||'Fichier joint'}</a>`;
-    return `<div class="msg ${me?'me':'them'}">${body}</div>`;
+    return `<div class="msg ${me?'me':'them'}" style="display:flex;align-items:flex-end;gap:4px"><div>${body}</div>${del}</div>`;
   }).join('');
   b.scrollTop=b.scrollHeight;
+}
+
+async function delPrivMsg(id){
+  if(!confirm('Supprimer ce message ?'))return;
+  const {error}=await sb.from('messages').delete().eq('id',id);
+  if(error){toast('❌ '+error.message);return}
+  S.msgs=S.msgs.filter(m=>m.id!==id);renderMsgs();toast('🗑️ Message supprimé');
 }
 
 async function sendMsg(e){
