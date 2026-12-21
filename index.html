@@ -91,7 +91,7 @@
   </section>
 
   <section id="v-profile" class="view">
-    <div class="stitle"><span><svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Mon Profil Joueur</span><div style="display:flex;gap:8px"><button class="btn btn-a btn-sm" onclick="buyPremium()">Premium</button><button class="btn btn-s btn-sm" onclick="openSec()">Sécurité</button></div></div>
+    <div class="stitle"><span><svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Mon Profil Joueur</span><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn btn-p btn-sm" id="btn-friends-cnt" onclick="openFriendsList()">Liste d'amis</button><button class="btn btn-a btn-sm" onclick="buyPremium()">Premium</button><button class="btn btn-s btn-sm" onclick="openSec()">Sécurité</button></div></div>
     <div id="profile-guest" class="card" style="padding:24px;text-align:center;display:none"><h3>Connecte-toi pour personnaliser ton profil !</h3><p style="font-size:.85rem;color:var(--mut);margin:8px 0 16px">Crée ton compte gratuit par email pour jouer avec le monde entier.</p><button class="btn btn-p" onclick="openAuthModal('signup')">Créer un compte / Se connecter</button></div>
     <div id="profile-body" style="display:none">
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
