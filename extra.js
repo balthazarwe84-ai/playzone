@@ -96,7 +96,11 @@ function drawPlayers(){
   document.getElementById('pcnt').textContent=list.length+' joueur(s)';
   document.getElementById('pgrid').innerHTML=list.map(p=>{
     const isFr=S.friends.includes(p.id),req=S.reqs.find(r=>r.uid===p.id),dispo=p.is_available&&p.share_availability;
-    return `<div class="card">${bnHtml(p.banner_id,94)}<div class="pbody"><div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:8px"><div class="av">${avHtml(p.avatar_id)}<span class="sdot ${dispo?'on':'off'}"></span></div><span class="pill">Niv. ${p.level}</span></div><div style="display:flex;justify-content:space-between"><strong>${flagOf(p.country)} ${p.username} ${p.is_premium?ico('star',14):''}</strong><span style="font-size:.73rem;color:${dispo?'var(--grn)':'var(--mut)'};font-weight:700">${dispo?'Dispo':'Occupé'}</span></div><div style="font-size:.75rem;color:var(--mut);margin:2px 0 6px">${p.language} • ${p.country}</div><p style="font-size:.81rem;color:#cbd5e1">${p.bio||''}</p><div class="tags">${(p.games||[]).map(x=>`<span class="tag g">${x}</span>`).join('')}</div><div style="display:flex;gap:7px;margin-top:10px"><button class="btn ${isFr?'btn-s':'btn-p'} btn-sm" style="flex:1" onclick="addFriend('${p.id}')">${isFr?ico('check',14)+'Ami':(req?'En attente':'+ Ajouter')}</button><button class="btn btn-s btn-sm" onclick="openChatWith('${p.id}')">${ico('msg',15)}</button><button class="btn btn-a btn-sm" onclick="go('shop',1);toast('Choisis un cadeau pour ${p.username}')">${ico('gift',15)}</button></div></div></div>`;
+    let btnTxt='+ Ajouter',btnCls='btn-p',btnAct=`addFriend('${p.id}')`;
+    if(isFr){btnTxt=ico('check',14)+'Ami';btnCls='btn-s';btnAct='';}
+    else if(req&&req.sent){btnTxt='Demande envoyée';btnCls='btn-s';btnAct='';}
+    else if(req&&!req.sent){btnTxt='Répondre';btnCls='btn-p';btnAct='openNotifs()';}
+    return `<div class="card">${bnHtml(p.banner_id,94)}<div class="pbody"><div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:8px"><div class="av">${avHtml(p.avatar_id)}<span class="sdot ${dispo?'on':'off'}"></span></div><span class="pill">Niv. ${p.level}</span></div><div style="display:flex;justify-content:space-between"><strong>${flagOf(p.country)} ${p.username} ${p.is_premium?ico('star',14):''}</strong><span style="font-size:.73rem;color:${dispo?'var(--grn)':'var(--mut)'};font-weight:700">${dispo?'Dispo':'Occupé'}</span></div><div style="font-size:.75rem;color:var(--mut);margin:2px 0 6px">${p.language} • ${p.country}</div><p style="font-size:.81rem;color:#cbd5e1">${p.bio||''}</p><div class="tags">${(p.games||[]).map(x=>`<span class="tag g">${x}</span>`).join('')}</div><div style="display:flex;gap:7px;margin-top:10px"><button class="btn ${btnCls} btn-sm" style="flex:1" onclick="${btnAct}">${btnTxt}</button><button class="btn btn-s btn-sm" onclick="openChatWith('${p.id}')">${ico('msg',15)}</button><button class="btn btn-a btn-sm" onclick="go('shop',1);toast('Choisis un cadeau pour ${p.username}')">${ico('gift',15)}</button></div></div></div>`;
   }).join('')||'<p style="color:var(--mut)">Aucun autre joueur inscrit pour le moment.</p>';
 }
 
@@ -106,7 +110,7 @@ async function addFriend(pid){
   const {error}=await sb.from('friendships').insert({requester_id:S.user.id,addressee_id:pid,status:'pending'});
   if(error){toast(error.message);return}
   await sb.from('notifications').insert({user_id:pid,message:`${S.me.username} t’a envoyé une demande d’ami.`});
-  toast('Demande envoyée !');loadAll();
+  toast('Demande envoyée !');await loadAll();
 }
 
 function fmtExp(iso){
