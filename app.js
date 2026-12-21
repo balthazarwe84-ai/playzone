@@ -10,6 +10,28 @@ const COUNTRIES=[{n:'Bénin',f:'🇧🇯'},{n:'Togo',f:'🇹🇬'},{n:"Côte d'I
 const LANGUAGES=['Français','English','Español','Português','العربية','Deutsch','Italiano','日本語','한국어','中文','हिन्दी','Русский','Yorùbá','Fongbé'];
 const GAMES=['Free Fire','PUBG Mobile','COD Mobile','FC 25','eFootball','Fortnite','Valorant','Brawl Stars','Clash Royale','Mobile Legends','League of Legends','Counter-Strike 2','Apex Legends','Rocket League','GTA Online','Minecraft','Roblox','Genshin Impact','Rainbow Six Siege','Overwatch 2','Tekken 8','Street Fighter 6','NBA 2K25','Warframe'];
 
+const ICONS={
+  bell:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/>',
+  lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  crown:'<path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/>',
+  trash:'<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/>',
+  cam:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+  mic:'<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/>',
+  send:'<path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/>',
+  msg:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+  set:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>',
+  star:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'
+};
+const ico=(n,sz=17)=>`<svg class="ico" style="width:${sz}px;height:${sz}px" viewBox="0 0 24 24">${ICONS[n]||''}</svg>`;
+
 const FREE_AVS=[
   {id:'b1',g:'boy',n:'Garçon 01',bg:'#0f172a',c1:'#00e5ff',c2:'#3b82f6',h:'#0ea5e9',v:'#00e5ff'},
   {id:'b2',g:'boy',n:'Garçon 02',bg:'#1e1014',c1:'#f97316',c2:'#ef4444',h:'#fb923c',v:'#fde047'},
@@ -34,11 +56,7 @@ const FREE_BNS=[
   {id:'fg4',l:'Mint (F)',css:'linear-gradient(135deg,#064e3b,#2dd4bf,#a7f3d0)'},
   {id:'fg5',l:'Galaxy (F)',css:'linear-gradient(135deg,#1e1b4b,#c084fc,#f472b6)'}
 ];
-const FREE_CLAN_AVS=[
-  {id:'cf1',n:'Bouclier Bleu',ico:'🛡️',c1:'#00e5ff',c2:'#2563eb'},
-  {id:'cf2',n:'Flamme Rouge',ico:'🔥',c1:'#f97316',c2:'#dc2626'},
-  {id:'cf3',n:'Étoile Violette',ico:'⚡',c1:'#a855f7',c2:'#ec4899'}
-];
+const FREE_CLAN_AVS=[{id:'cf1',n:'Bouclier Bleu',ico:'🛡️',c1:'#00e5ff',c2:'#2563eb'},{id:'cf2',n:'Flamme Rouge',ico:'🔥',c1:'#f97316',c2:'#dc2626'},{id:'cf3',n:'Étoile Violette',ico:'⚡',c1:'#a855f7',c2:'#ec4899'}];
 const C_ICO=['🦁','🐉','🐺','🔥','💀','🦅','🥷','🐯','🐍','👑','⚡','🛡️','🐆','🦅','🔱','🦊','⚔️','🏺','🦈','🗡️','🌌','🐻','🦂','🪽','😈','🦊','🪖','❄️','⭐','💎'];
 const C_COL=['#fbbf24','#ef4444','#00e5ff','#f97316','#a855f7','#38bdf8','#ff2e93','#10b981'];
 
@@ -68,51 +86,51 @@ function clanAvHtml(id){
   const it=S.shop.find(x=>x.id===id);
   if(it?.media_url)return `<img src="${it.media_url}" style="width:100%;height:100%;object-fit:cover"/>`;
   const fc=FREE_CLAN_AVS.find(x=>x.id===id);
-  if(fc)return `<div style="width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(135deg,${fc.c1},${fc.c2});font-size:1.5rem">${fc.ico}</div>`;
+  if(fc)return `<div style="width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(135deg,${fc.c1},${fc.c2});font-size:1.45rem">${fc.ico}</div>`;
   const idx=Math.max(0,(parseInt((id||'pc1').replace('pc',''),10)||1)-1);
-  return `<div style="width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(135deg,${C_COL[idx%8]},#0f172a);font-size:1.55rem">${C_ICO[idx%30]}</div>`;
+  return `<div style="width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(135deg,${C_COL[idx%8]},#0f172a);font-size:1.5rem">${C_ICO[idx%30]}</div>`;
 }
 function bnHtml(id,h=106){
   const it=S.shop.find(x=>x.id===id);
   if(it?.media_url){
-    const m=it.is_video?`<video src="${it.media_url}" autoplay loop muted playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>`:`<img src="${it.media_url}"/>`;
-    return `<div class="banner" style="height:${h}px;background:#070a13">${m}<span class="vtag">${it.is_limited?'⏰ LIMITÉ':'★ BOUTIQUE'}</span></div>`;
+    const m=it.is_video?`<video src="${it.media_url}" autoplay loop muted playsinline></video>`:`<img src="${it.media_url}"/>`;
+    return `<div class="banner" style="height:${h}px;background:#070a13">${m}<span class="vtag">${it.is_limited?'LIMITÉ':'BOUTIQUE'}</span></div>`;
   }
   const fb=FREE_BNS.find(x=>x.id===id);
   return `<div class="banner" style="height:${h}px;background:${fb?fb.css:'linear-gradient(125deg,#1e103c,#7c3aed,#ff2e93,#00e5ff)'}">${it?`<span class="vtag">${it.name}</span>`:''}</div>`;
 }
 function initSelects(){
-  document.getElementById('fg').innerHTML='<option value="">🎮 Jeux ('+GAMES.length+')</option>'+GAMES.map(g=>`<option>${g}</option>`).join('');
-  document.getElementById('fc').innerHTML='<option value="">🌐 Pays ('+COUNTRIES.length+')</option>'+COUNTRIES.map(c=>`<option value="${c.n}">${c.f} ${c.n}</option>`).join('');
-  document.getElementById('fl').innerHTML='<option value="">🗣️ Langues ('+LANGUAGES.length+')</option>'+LANGUAGES.map(l=>`<option>${l}</option>`).join('');
+  document.getElementById('fg').innerHTML='<option value="">Tous les jeux ('+GAMES.length+')</option>'+GAMES.map(g=>`<option>${g}</option>`).join('');
+  document.getElementById('fc').innerHTML='<option value="">Tous les pays ('+COUNTRIES.length+')</option>'+COUNTRIES.map(c=>`<option value="${c.n}">${c.f} ${c.n}</option>`).join('');
+  document.getElementById('fl').innerHTML='<option value="">Toutes langues ('+LANGUAGES.length+')</option>'+LANGUAGES.map(l=>`<option>${l}</option>`).join('');
   document.getElementById('ecountry').innerHTML=COUNTRIES.map(c=>`<option value="${c.n}">${c.f} ${c.n}</option>`).join('');
   document.getElementById('elang').innerHTML=LANGUAGES.map(l=>`<option>${l}</option>`).join('');
 }
 function drawHeader(){
   const bar=document.getElementById('auth-bar');
-  if(!S.user){bar.innerHTML='<button class="btn btn-p btn-sm" onclick="openAuthModal(\'login\')">🔑 Connexion</button>';return}
+  if(!S.user){bar.innerHTML=`<button class="btn btn-p btn-sm" onclick="openAuthModal('login')">${ico('user',15)}Connexion</button>`;return}
   const unread=S.notifs.filter(n=>!n.is_read).length+S.reqs.filter(r=>!r.sent).length;
-  const adm=isAdmin()?`<button class="btn btn-g btn-sm" onclick="openAdminRoom()">👑 Contrôle</button>`:'';
-  bar.innerHTML=`${adm}<button class="ibtn" onclick="openNotifs()">🔔<span class="bdot">${unread}</span></button><button class="ibtn" onclick="openSec()">🔐</button><button class="ibtn" onclick="logout()" title="Déconnexion">🚪</button>`;
+  const adm=isAdmin()?`<button class="btn btn-g btn-sm" onclick="openAdminRoom()">${ico('crown',15)}Contrôle</button>`:'';
+  bar.innerHTML=`${adm}<button class="ibtn" onclick="openNotifs()">${ico('bell')}<span class="bdot">${unread}</span></button><button class="ibtn" onclick="openSec()">${ico('lock')}</button><button class="ibtn" onclick="logout()" title="Déconnexion">${ico('logout')}</button>`;
 }
-function openM(h){document.getElementById('mbody').innerHTML=`<div style="display:flex;justify-content:flex-end"><button class="btn btn-s btn-sm" onclick="closeM()">✕</button></div>`+h;document.getElementById('mback').classList.add('open')}
+function openM(h){document.getElementById('mbody').innerHTML=`<div style="display:flex;justify-content:flex-end"><button class="btn btn-s btn-sm" onclick="closeM()">${ico('x',15)}</button></div>`+h;document.getElementById('mback').classList.add('open')}
 function closeM(){document.getElementById('mback').classList.remove('open')}
 function openAuthModal(mode='login'){
-  openM(`<h3>${mode==='login'?'🔑 Connexion':'🚀 Créer un compte'}</h3><div style="display:grid;gap:9px;margin-top:12px">${mode==='signup'?`<input id="au-user" placeholder="Pseudonyme"/><select id="au-gen"><option value="boy">👦 Garçon (5 animés)</option><option value="girl">👧 Fille (5 animés)</option></select>`:''}<input id="au-mail" type="email" placeholder="Adresse Email"/><input id="au-pass" type="password" placeholder="Mot de passe (6+ car.)"/><button class="btn btn-p" onclick="submitAuth('${mode}')">${mode==='login'?'Se connecter':'Créer mon compte'}</button><button class="btn btn-s btn-sm" onclick="openAuthModal('${mode==='login'?'signup':'login'}')">${mode==='login'?'Pas encore de compte ? S’inscrire':'Déjà inscrit ? Se connecter'}</button></div>`);
+  openM(`<h3>${mode==='login'?'Connexion':'Créer un compte'}</h3><div style="display:grid;gap:9px;margin-top:12px">${mode==='signup'?`<input id="au-user" placeholder="Pseudonyme"/><select id="au-gen"><option value="boy">Garçon (5 avatars animés)</option><option value="girl">Fille (5 avatars animés)</option></select>`:''}<input id="au-mail" type="email" placeholder="Adresse Email"/><input id="au-pass" type="password" placeholder="Mot de passe (6+ car.)"/><button class="btn btn-p" onclick="submitAuth('${mode}')">${mode==='login'?'Se connecter':'Créer mon compte'}</button><button class="btn btn-s btn-sm" onclick="openAuthModal('${mode==='login'?'signup':'login'}')">${mode==='login'?'Pas encore de compte ? S’inscrire':'Déjà inscrit ? Se connecter'}</button></div>`);
 }
 async function submitAuth(mode){
-  if(!sb){toast('⚠️ Serveur non prêt');return}
+  if(!sb){toast('Serveur non prêt');return}
   const email=document.getElementById('au-mail').value.trim(),password=document.getElementById('au-pass').value;
-  if(!email||password.length<6){toast('⚠️ Email et mot de passe (6+ car.) requis');return}
+  if(!email||password.length<6){toast('Email et mot de passe (6+ car.) requis');return}
   if(mode==='signup'){
     const username=document.getElementById('au-user').value.trim()||'Joueur_'+Math.floor(Math.random()*9999),gender=document.getElementById('au-gen').value;
-    const {error}=await sb.auth.signUp({email,password,options:{data:{username,gender}}});
-    if(error){toast('❌ '+error.message);return}
-    closeM();toast('✅ Compte créé ! Vérifie ton email si demandé.');
+    const {error}=await sb.auth.signUp({email,password,options:{data:{username,gender},emailRedirectTo:window.location.origin}});
+    if(error){toast('Erreur : '+error.message);return}
+    closeM();toast('Compte créé ! Vérifie ton email pour confirmer.');
   }else{
     const {error}=await sb.auth.signInWithPassword({email,password});
-    if(error){toast('❌ '+error.message);return}
-    closeM();toast('👋 Bon retour sur PLAYZONE !');
+    if(error){toast('Erreur : '+error.message);return}
+    closeM();toast('Bon retour sur PLAYZONE !');
   }
 }
 async function logout(){if(sb)await sb.auth.signOut();toast('Déconnecté.')}
