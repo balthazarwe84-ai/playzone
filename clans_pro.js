@@ -16,19 +16,19 @@ function drawClans(){
         <div style="width:54px;height:54px;border-radius:14px;overflow:hidden;border:2px solid var(--pri);flex-shrink:0">${clanAvHtml(c.avatar_id||'cf1')}</div>
         <div style="flex:1;min-width:0">
           <strong style="font-size:1rem">[${c.tag}] ${c.name}</strong>
-          <div style="font-size:.74rem;color:var(--mut)">${c.country} • ⚡ ${c.xp||100} XP • ${c.recruitment==='invite'?'📩 Sur invitation':'🔓 Ouvert'}</div>
+          <div style="font-size:.74rem;color:var(--mut)">${c.country} • ${c.xp||100} XP • ${c.recruitment==='invite'?'Sur invitation':'Ouvert'}</div>
         </div>
       </div>
       <p style="font-size:.82rem;color:#cbd5e1;margin-bottom:12px">${c.description||''}</p>
       <div style="display:flex;gap:7px">
-        <button class="btn ${inC?'btn-s':'btn-p'} btn-sm" style="flex:1" onclick="togClan('${c.id}',${inC})">${inC?'🚪 Quitter':'➕ Rejoindre'}</button>
-        ${inC?`<button class="btn btn-a btn-sm" onclick="S.activeClanId='${c.id}';subTab('cc')">💬 Salon</button>`:''}
+        <button class="btn ${inC?'btn-s':'btn-p'} btn-sm" style="flex:1" onclick="togClan('${c.id}',${inC})">${inC?ico('logout',14)+'Quitter':'+ Rejoindre'}</button>
+        ${inC?`<button class="btn btn-a btn-sm" onclick="S.activeClanId='${c.id}';subTab('cc')">${ico('msg',14)}Salon</button>`:''}
       </div></div>`;
   }).join('')||'<p style="color:var(--mut)">Aucun clan créé pour le moment.</p>';
 
   document.getElementById('tgrid').innerHTML=S.tournaments.map(t=>{
     const inT=S.entries.includes(t.id);
-    return `<div class="card" style="padding:14px"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><span class="tag g">🎮 ${t.game}</span><span style="font-size:.75rem;color:var(--gold);font-weight:700">🏆 ${t.prize}</span></div><strong>${t.title}</strong><div style="font-size:.76rem;color:var(--mut);margin:5px 0 10px">Max ${t.max_teams} équipes</div><button class="btn ${inT?'btn-s':'btn-a'} btn-sm" style="width:100%" onclick="togTour('${t.id}',${inT})">${inT?'✅ Inscrit (Quitter)':'⚔️ S’inscrire'}</button></div>`;
+    return `<div class="card" style="padding:14px"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><span class="tag g">${t.game}</span><span style="font-size:.75rem;color:var(--gold);font-weight:700">${t.prize}</span></div><strong>${t.title}</strong><div style="font-size:.76rem;color:var(--mut);margin:5px 0 10px">Max ${t.max_teams} équipes</div><button class="btn ${inT?'btn-s':'btn-a'} btn-sm" style="width:100%" onclick="togTour('${t.id}',${inT})">${inT?ico('check',14)+'Inscrit (Quitter)':'S’inscrire'}</button></div>`;
   }).join('');
   if(document.getElementById('pan-cc').style.display==='block')drawClanRoom();
 }
@@ -36,10 +36,10 @@ function drawClans(){
 async function togClan(cid,inC){
   if(!S.user){openAuthModal('login');return}
   if(inC){await sb.from('clan_members').delete().eq('clan_id',cid).eq('user_id',S.user.id);if(S.activeClanId===cid)S.activeClanId=null}
-  else{await sb.from('clan_members').insert({clan_id:cid,user_id:S.user.id});S.activeClanId=cid;toast('🛡️ Bienvenue dans le clan !')}
+  else{await sb.from('clan_members').insert({clan_id:cid,user_id:S.user.id});S.activeClanId=cid;toast('Bienvenue dans le clan !')}
   loadAll();
 }
-async function togTour(tid,inT){if(!S.user){openAuthModal('login');return}if(inT)await sb.from('tournament_entries').delete().eq('tournament_id',tid).eq('user_id',S.user.id);else await sb.from('tournament_entries').insert({tournament_id:tid,user_id:S.user.id,team_name:S.me.username});toast(inT?'Désinscrit.':'🏆 Inscrit !');loadAll()}
+async function togTour(tid,inT){if(!S.user){openAuthModal('login');return}if(inT)await sb.from('tournament_entries').delete().eq('tournament_id',tid).eq('user_id',S.user.id);else await sb.from('tournament_entries').insert({tournament_id:tid,user_id:S.user.id,team_name:S.me.username});toast(inT?'Désinscrit.':'Inscrit au tournoi !');loadAll()}
 
 function clanAvPickerHtml(selId,fnName){
   const list=[...FREE_CLAN_AVS,...S.shop.filter(s=>s.type==='clan_avatar'&&(S.inv.includes(s.id)||isAdmin())).map(s=>({id:s.id,n:s.name}))];
@@ -49,16 +49,16 @@ function clanAvPickerHtml(selId,fnName){
 function openCreateClan(){
   if(!S.user){openAuthModal('login');return}
   _selClanAv='cf1';
-  const btn=isAdmin()?'👑 Créer gratuitement (Dev)':'💳 Payer 655 FCFA (1 €)';
-  openM(`<h3>🛡️ Créer mon Clan</h3>
+  const btn=isAdmin()?ico('crown',15)+'Créer gratuitement (Dev)':'Payer 655 FCFA (1 €)';
+  openM(`<h3>Créer mon Clan</h3>
   <div style="display:grid;gap:9px;margin-top:12px">
     <input id="cn" placeholder="Nom du clan"/>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
       <input id="ct" maxlength="4" placeholder="TAG (ex: BJ)"/>
-      <select id="crec"><option value="open">🔓 Ouvert à tous</option><option value="invite">📩 Sur invitation</option></select>
+      <select id="crec"><option value="open">Ouvert à tous</option><option value="invite">Sur invitation</option></select>
     </div>
     <textarea id="cd" rows="2" placeholder="Description et règles..."></textarea>
-    <div style="font-size:.78rem;font-weight:700">🖼️ Photo du clan (3 gratuites + débloquées) :</div>
+    <div style="font-size:.78rem;font-weight:700">Photo du clan (3 gratuites + débloquées) :</div>
     <div id="cc-pick">${clanAvPickerHtml(_selClanAv,'pickNewClanAv')}</div>
     <button class="btn btn-g" onclick="payClan()">${btn}</button>
   </div>`);
@@ -67,28 +67,28 @@ function pickNewClanAv(id){_selClanAv=id;document.getElementById('cc-pick').inne
 
 async function payClan(){
   const name=document.getElementById('cn').value.trim(),tag=document.getElementById('ct').value.trim().toUpperCase(),recruitment=document.getElementById('crec').value,description=document.getElementById('cd').value.trim();
-  if(!name||!tag){toast('⚠️ Nom et TAG requis');return}
+  if(!name||!tag){toast('Nom et TAG requis');return}
   if(isAdmin()){
-    closeM();toast('👑 Création du clan...');
-    const {data:clan,error}=await sb.from('clans').insert({owner_id:S.user.id,name,tag,logo:'🛡️',avatar_id:_selClanAv,recruitment,description,country:S.me.country,is_paid:true}).select().single();
-    if(error){toast('❌ '+error.message);return}
+    closeM();toast('Création du clan...');
+    const {data:clan,error}=await sb.from('clans').insert({owner_id:S.user.id,name,tag,logo:'shield',avatar_id:_selClanAv,recruitment,description,country:S.me.country,is_paid:true}).select().single();
+    if(error){toast(error.message);return}
     await sb.from('clan_members').insert({clan_id:clan.id,user_id:S.user.id,role:'leader'});
-    S.activeClanId=clan.id;toast('👑 Clan créé gratuitement !');await loadAll();subTab('cc');return;
+    S.activeClanId=clan.id;toast('Clan créé gratuitement !');await loadAll();subTab('cc');return;
   }
-  launchPay('clan',null,null,655,null,{name,tag,logo:'🛡️',avatar_id:_selClanAv,recruitment,description,country:S.me.country});
+  launchPay('clan',null,null,655,null,{name,tag,logo:'shield',avatar_id:_selClanAv,recruitment,description,country:S.me.country});
 }
 
 async function uploadChatMedia(blob,ext){
   const path=`${S.user.id}/${Date.now()}.${ext}`;
   const {error}=await sb.storage.from('chat-media').upload(path,blob,{contentType:blob.type||'application/octet-stream'});
-  if(error){toast('❌ Upload: '+error.message);return null}
+  if(error){toast('Erreur envoi : '+error.message);return null}
   return sb.storage.from('chat-media').getPublicUrl(path).data.publicUrl;
 }
 
 async function drawClanRoom(){
   const box=document.getElementById('pan-cc');
   if(!S.user||!S.memberships.length){
-    box.innerHTML=`<div class="card" style="padding:24px;text-align:center"><h3>🛡️ Rejoins ou crée un clan !</h3><p style="font-size:.84rem;color:var(--mut);margin:8px 0 14px">Discute en grand format avec photos et vocaux avec les membres de ton clan.</p><button class="btn btn-p" onclick="subTab('c')">Voir les clans</button></div>`;
+    box.innerHTML=`<div class="card" style="padding:24px;text-align:center"><h3>Rejoins ou crée un clan</h3><p style="font-size:.84rem;color:var(--mut);margin:8px 0 14px">Discute en grand format avec photos et vocaux avec les membres de ton clan.</p><button class="btn btn-p" onclick="subTab('c')">Voir les clans</button></div>`;
     return;
   }
   if(!S.activeClanId||!S.memberships.includes(S.activeClanId))S.activeClanId=S.memberships[0];
@@ -102,23 +102,23 @@ async function drawClanRoom(){
       <div style="padding:11px 14px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
         <div style="display:flex;align-items:center;gap:10px">
           <div style="width:42px;height:42px;border-radius:11px;overflow:hidden;border:2px solid var(--pri)">${clanAvHtml(clan.avatar_id||'cf1')}</div>
-          <div><strong>[${clan.tag}] ${clan.name}</strong><div style="font-size:.72rem;color:var(--mut)">⚡ ${clan.xp||100} XP</div></div>
+          <div><strong>[${clan.tag}] ${clan.name}</strong><div style="font-size:.72rem;color:var(--mut)">${clan.xp||100} XP</div></div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button class="btn btn-s btn-sm" onclick="openClanMembers('${clan.id}',${isOwner})">👥 Membres</button>
-          <button class="btn btn-s btn-sm" onclick="openClanInvite('${clan.id}','${clan.name}')">📨 Inviter</button>
-          ${isOwner?`<button class="btn btn-p btn-sm" onclick="openClanManage('${clan.id}')">⚙️ Gérer</button>`:''}
+          <button class="btn btn-s btn-sm" onclick="openClanMembers('${clan.id}',${isOwner})">${ico('users',14)}Membres</button>
+          <button class="btn btn-s btn-sm" onclick="openClanInvite('${clan.id}','${clan.name}')">${ico('mail',14)}Inviter</button>
+          ${isOwner?`<button class="btn btn-p btn-sm" onclick="openClanManage('${clan.id}')">${ico('set',14)}Gérer</button>`:''}
         </div>
       </div>
-      <div class="pin-bar"><span>📌 ${clan.announcement||'Bienvenue dans le clan !'}</span></div>
+      <div class="pin-bar"><span>Annonce : ${clan.announcement||'Bienvenue dans le clan !'}</span></div>
       <div class="cmsgs" id="clan-msgs"></div>
       <form class="cbar" onsubmit="sendClanText(event)">
         <div class="cbar-tools">
-          <label class="ibtn" title="Envoyer une photo">📸<input type="file" accept="image/*" hidden onchange="sendClanFile(this)"/></label>
-          <button type="button" class="ibtn" id="clan-rec" onclick="toggleRec('clan')" title="Message vocal">🎙️</button>
+          <label class="ibtn" title="Envoyer une photo">${ico('cam')}<input type="file" accept="image/*" hidden onchange="sendClanFile(this)"/></label>
+          <button type="button" class="ibtn" id="clan-rec" onclick="toggleRec('clan')" title="Message vocal">${ico('mic')}</button>
         </div>
-        <input id="clan-input" style="flex:1;min-width:120px" placeholder="Message à tout le clan..." />
-        <button class="btn btn-p btn-sm" type="submit">➤</button>
+        <input id="clan-input" style="flex:1;min-width:90px" placeholder="Message à tout le clan..." />
+        <button class="btn btn-p btn-sm" type="submit" title="Envoyer">${ico('send')}</button>
       </form>
     </div>`;
 
@@ -131,20 +131,20 @@ function renderClanMsgs(){
   const clan=S.clans.find(x=>x.id===S.activeClanId),isOwner=clan&&clan.owner_id===S.user.id;
   b.innerHTML=S.clanMsgs.map(m=>{
     const me=m.sender_id===S.user.id,p=S.players.find(x=>x.id===m.sender_id),who=me?'Moi':(p?p.username:'Membre');
-    const del=(me||isOwner)?`<button onclick="delClanMsg('${m.id}')" style="background:none;border:none;cursor:pointer;font-size:.74rem;opacity:.8;margin-left:6px" title="Supprimer">🗑️</button>`:'';
+    const del=(me||isOwner)?`<button class="msg-del" onclick="delClanMsg('${m.id}')" title="Supprimer">${ico('trash',14)}</button>`:'';
     let body=(m.content||'').replace(/</g,'&lt;');
     if(m.msg_type==='image'&&m.media_url)body=`<img class="chat-pic" src="${m.media_url}" onclick="window.open(this.src)"/>`;
     if(m.msg_type==='audio'&&m.media_url)body=`<audio controls src="${m.media_url}"></audio>`;
-    return `<div class="msg ${me?'me':'them'}"><div style="font-size:.67rem;opacity:.82;margin-bottom:2px;display:flex;justify-content:space-between;align-items:center"><span>${who}</span>${del}</div>${body}</div>`;
-  }).join('')||'<p style="color:var(--mut);text-align:center;margin-top:20px">Aucun message dans le clan. Lance la discussion ! 🔥</p>';
+    return `<div class="msg ${me?'me':'them'}"><div style="font-size:.67rem;opacity:.82;margin-bottom:2px;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>${who}</span>${del}</div>${body}</div>`;
+  }).join('')||'<p style="color:var(--mut);text-align:center;margin-top:20px">Aucun message dans le clan. Lance la discussion !</p>';
   b.scrollTop=b.scrollHeight;
 }
 
 async function delClanMsg(id){
   if(!confirm('Supprimer ce message ?'))return;
   const {error}=await sb.from('clan_messages').delete().eq('id',id);
-  if(error){toast('❌ '+error.message);return}
-  S.clanMsgs=S.clanMsgs.filter(m=>m.id!==id);renderClanMsgs();toast('🗑️ Message supprimé');
+  if(error){toast(error.message);return}
+  S.clanMsgs=S.clanMsgs.filter(m=>m.id!==id);renderClanMsgs();toast('Message supprimé');
 }
 
 async function sendClanText(e){
@@ -156,7 +156,7 @@ async function sendClanText(e){
 }
 async function sendClanFile(inp){
   const f=inp.files[0];if(!f||!S.activeClanId)return;
-  toast('⏳ Envoi de la photo...');
+  toast('Envoi de la photo...');
   const url=await uploadChatMedia(f,f.name.split('.').pop()||'jpg');if(!url)return;
   const {data}=await sb.from('clan_messages').insert({clan_id:S.activeClanId,sender_id:S.user.id,msg_type:'image',media_url:url}).select().single();
   if(data){S.clanMsgs.push(data);renderClanMsgs()}
@@ -164,40 +164,40 @@ async function sendClanFile(inp){
 
 async function openClanMembers(cid,isOwner){
   const {data}=await sb.from('clan_members').select('*').eq('clan_id',cid);
-  openM(`<h3>👥 Membres du clan (${(data||[]).length})</h3><div style="display:grid;gap:8px;margin-top:12px">${(data||[]).map(m=>{
+  openM(`<h3>Membres du clan (${(data||[]).length})</h3><div style="display:grid;gap:8px;margin-top:12px">${(data||[]).map(m=>{
     const p=S.players.find(x=>x.id===m.user_id),nm=m.user_id===S.user.id?S.me.username:(p?p.username:'Joueur');
-    const roleIco=m.role==='leader'?'👑 Chef':(m.role==='officer'?'🛡️ Officier':'⚔️ Membre');
+    const roleTxt=m.role==='leader'?'Chef':(m.role==='officer'?'Officier':'Membre');
     return `<div class="card" style="padding:10px;display:flex;justify-content:space-between;align-items:center;gap:6px">
-      <span><strong>${nm}</strong> <span style="font-size:.73rem;color:var(--pri)">${roleIco}</span></span>
-      ${isOwner&&m.user_id!==S.user.id?`<div style="display:flex;gap:5px"><button class="btn btn-s btn-sm" onclick="setClanRole('${cid}','${m.user_id}','${m.role==='officer'?'member':'officer'}')">⭐</button><button class="btn btn-s btn-sm" style="color:#f87171" onclick="kickClan('${cid}','${m.user_id}')">✕</button></div>`:''}
+      <span><strong>${nm}</strong> <span style="font-size:.73rem;color:var(--pri)">• ${roleTxt}</span></span>
+      ${isOwner&&m.user_id!==S.user.id?`<div style="display:flex;gap:5px"><button class="btn btn-s btn-sm" onclick="setClanRole('${cid}','${m.user_id}','${m.role==='officer'?'member':'officer'}')">${ico('star',14)}</button><button class="btn btn-s btn-sm" style="color:#f87171" onclick="kickClan('${cid}','${m.user_id}')">${ico('x',14)}</button></div>`:''}
     </div>`;
   }).join('')}</div>`);
 }
-async function setClanRole(cid,uid,role){await sb.from('clan_members').update({role}).eq('clan_id',cid).eq('user_id',uid);toast('✅ Rôle mis à jour');openClanMembers(cid,true)}
+async function setClanRole(cid,uid,role){await sb.from('clan_members').update({role}).eq('clan_id',cid).eq('user_id',uid);toast('Rôle mis à jour');openClanMembers(cid,true)}
 async function kickClan(cid,uid){await sb.from('clan_members').delete().eq('clan_id',cid).eq('user_id',uid);toast('Membre retiré.');openClanMembers(cid,true)}
 
 function openClanInvite(cid,cname){
   if(!S.friends.length){toast('Ajoute d’abord un ami !');return}
-  openM(`<h3>📨 Inviter un ami dans ${cname}</h3><div style="display:grid;gap:8px;margin-top:12px">${S.friends.map(fid=>{
-    const f=S.players.find(p=>p.id===fid);return f?`<button class="btn btn-s" onclick="sendClanInv('${fid}','${cname}')">🤝 Inviter ${f.username}</button>`:'';
+  openM(`<h3>Inviter un ami dans ${cname}</h3><div style="display:grid;gap:8px;margin-top:12px">${S.friends.map(fid=>{
+    const f=S.players.find(p=>p.id===fid);return f?`<button class="btn btn-s" onclick="sendClanInv('${fid}','${cname}')">${ico('mail',15)}Inviter ${f.username}</button>`:'';
   }).join('')}</div>`);
 }
-async function sendClanInv(uid,cname){await sb.from('notifications').insert({user_id:uid,message:`🛡️ Tu es invité à rejoindre le clan ${cname} !`});closeM();toast('📨 Invitation envoyée !')}
+async function sendClanInv(uid,cname){await sb.from('notifications').insert({user_id:uid,message:`Tu es invité à rejoindre le clan ${cname} !`});closeM();toast('Invitation envoyée !')}
 
 function openClanManage(cid){
   const c=S.clans.find(x=>x.id===cid);if(!c)return;
   _selClanAv=c.avatar_id||'cf1';
-  openM(`<h3>⚙️ Gérer [${c.tag}] ${c.name}</h3><div style="display:grid;gap:9px;margin-top:12px">
-    <label style="font-size:.73rem;color:var(--mut)">📌 Annonce épinglée</label><input id="cm-ann" value="${(c.announcement||'').replace(/"/g,'&quot;')}"/>
+  openM(`<h3>Gérer [${c.tag}] ${c.name}</h3><div style="display:grid;gap:9px;margin-top:12px">
+    <label style="font-size:.73rem;color:var(--mut)">Annonce épinglée</label><input id="cm-ann" value="${(c.announcement||'').replace(/"/g,'&quot;')}"/>
     <label style="font-size:.73rem;color:var(--mut)">Description</label><textarea id="cm-desc" rows="2">${c.description||''}</textarea>
-    <select id="cm-rec"><option value="open" ${c.recruitment==='open'?'selected':''}>🔓 Ouvert à tous</option><option value="invite" ${c.recruitment==='invite'?'selected':''}>📩 Sur invitation</option></select>
-    <div style="font-size:.78rem;font-weight:700">🖼️ Changer la photo du clan :</div>
+    <select id="cm-rec"><option value="open" ${c.recruitment==='open'?'selected':''}>Ouvert à tous</option><option value="invite" ${c.recruitment==='invite'?'selected':''}>Sur invitation</option></select>
+    <div style="font-size:.78rem;font-weight:700">Changer la photo du clan :</div>
     <div id="cm-pick">${clanAvPickerHtml(_selClanAv,'pickEditClanAv')}</div>
-    <button class="btn btn-p" onclick="saveClanManage('${cid}')">💾 Enregistrer</button>
+    <button class="btn btn-p" onclick="saveClanManage('${cid}')">Enregistrer</button>
   </div>`);
 }
 function pickEditClanAv(id){_selClanAv=id;document.getElementById('cm-pick').innerHTML=clanAvPickerHtml(id,'pickEditClanAv')}
 async function saveClanManage(cid){
   await sb.from('clans').update({announcement:document.getElementById('cm-ann').value.trim(),description:document.getElementById('cm-desc').value.trim(),recruitment:document.getElementById('cm-rec').value,avatar_id:_selClanAv}).eq('id',cid);
-  closeM();toast('✅ Clan mis à jour !');loadAll();
+  closeM();toast('Clan mis à jour !');loadAll();
 }
