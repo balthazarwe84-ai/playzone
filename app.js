@@ -20,6 +20,7 @@ const ICONS={
   missed:'<path d="m16 2 4 4m0-4-4 4M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/>',
   cam:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
   mic:'<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/>',
+  micOff:'<path d="M1 1l22 22M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23M12 19v4M8 23h8"/>',
   send:'<path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/>',
   msg:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
   users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
@@ -30,6 +31,10 @@ const ICONS={
   check2:'<path d="M18 6 7 17l-5-5M22 10l-7.5 7.5L13 16"/>',
   clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
   dl:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  play:'<polygon points="5 3 19 12 5 21 5 3"/>',
+  pause:'<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>',
+  min:'<path d="m6 9 6 6 6-6"/>',
+  ban:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
   x:'<path d="M18 6 6 18M6 6l12 12"/>',
   gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>',
   star:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'
@@ -64,7 +69,7 @@ const FREE_CLAN_AVS=[{id:'cf1',n:'Bouclier Bleu',ico:'🛡️',c1:'#00e5ff',c2:'
 const C_ICO=['🦁','🐉','🐺','🔥','💀','🦅','🥷','🐯','🐍','👑','⚡','🛡️','🐆','🦅','🔱','🦊','⚔️','🏺','🦈','🗡️','🌌','🐻','🦂','🪽','😈','🦊','🪖','❄️','⭐','💎'];
 const C_COL=['#fbbf24','#ef4444','#00e5ff','#f97316','#a855f7','#38bdf8','#ff2e93','#10b981'];
 
-const S={user:null,me:null,players:[],shop:[],inv:[],friends:[],reqs:[],blocked:[],notifs:[],clans:[],memberships:[],tournaments:[],entries:[],chatId:null,msgs:[],activeClanId:null,clanMsgs:[],clanMembers:[],availOnly:false,shopCat:'all'};
+const S={user:null,me:null,players:[],shop:[],inv:[],friends:[],reqs:[],blocked:[],notifs:[],clans:[],memberships:[],tournaments:[],entries:[],chatId:null,msgs:[],unreadMap:{},lastMsgs:{},activeClanId:null,clanMsgs:[],clanMembers:[],availOnly:false,shopCat:'all'};
 let sb=null,_pendingPay=null,rtSub=null;
 const flagOf=cn=>(COUNTRIES.find(x=>x.n===cn)||{f:'🌍'}).f;
 const isAdmin=()=>!!(S.user&&(S.user.email||'').toLowerCase()===ADMIN_EMAIL);
@@ -76,7 +81,7 @@ function go(id,i){
   document.querySelectorAll('.npill').forEach((b,k)=>b.classList.toggle('active',k===i));
   document.querySelectorAll('.bnav').forEach((b,k)=>b.classList.toggle('active',k===i));
   if(id==='profile')renderProfileForm();
-  if(id==='social')drawChat();
+  if(id==='social'&&typeof backToChatList==='function')backToChatList();
   if(id==='clans')drawClans();
 }
 
