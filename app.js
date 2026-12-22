@@ -27,17 +27,18 @@ const ICONS={
   user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
   mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
   set:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
-  check:'<path d="M20 6 9 17l-5-5"/>',
-  check2:'<path d="M18 6 7 17l-5-5M22 10l-7.5 7.5L13 16"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',check2:'<path d="M18 6 7 17l-5-5M22 10l-7.5 7.5L13 16"/>',
   clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
   dl:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
-  play:'<polygon points="5 3 19 12 5 21 5 3"/>',
-  pause:'<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>',
-  min:'<path d="m6 9 6 6 6-6"/>',
-  ban:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
-  x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  play:'<polygon points="5 3 19 12 5 21 5 3"/>',pause:'<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>',
+  min:'<path d="m6 9 6 6 6-6"/>',ban:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',
   gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>',
-  star:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'
+  star:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/>',
+  heart:'<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
+  trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+  wallet:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M16 12h4"/>',
+  bug:'<rect x="8" y="6" width="8" height="14" rx="4"/><path d="m19 7-3 2M5 7l3 2M19 19l-3-2M5 19l3-2M20 13h-4M8 13H4M10 4l-1-2M14 4l1-2"/>'
 };
 const ico=(n,sz=17)=>`<svg class="ico" style="width:${sz}px;height:${sz}px" viewBox="0 0 24 24">${ICONS[n]||''}</svg>`;
 
@@ -69,7 +70,7 @@ const FREE_CLAN_AVS=[{id:'cf1',n:'Bouclier Bleu',ico:'🛡️',c1:'#00e5ff',c2:'
 const C_ICO=['🦁','🐉','🐺','🔥','💀','🦅','🥷','🐯','🐍','👑','⚡','🛡️','🐆','🦅','🔱','🦊','⚔️','🏺','🦈','🗡️','🌌','🐻','🦂','🪽','😈','🦊','🪖','❄️','⭐','💎'];
 const C_COL=['#fbbf24','#ef4444','#00e5ff','#f97316','#a855f7','#38bdf8','#ff2e93','#10b981'];
 
-const S={user:null,me:null,players:[],shop:[],inv:[],friends:[],reqs:[],blocked:[],notifs:[],clans:[],memberships:[],tournaments:[],entries:[],chatId:null,msgs:[],unreadMap:{},lastMsgs:{},activeClanId:null,clanMsgs:[],clanMembers:[],availOnly:false,shopCat:'all'};
+const S={user:null,me:null,players:[],shop:[],inv:[],friends:[],reqs:[],blocked:[],notifs:[],clans:[],memberships:[],tournaments:[],entries:[],posts:[],chatId:null,msgs:[],unreadMap:{},lastMsgs:{},activeClanId:null,clanMsgs:[],clanMembers:[],availOnly:false,shopCat:'all'};
 let sb=null,_pendingPay=null,rtSub=null;
 const flagOf=cn=>(COUNTRIES.find(x=>x.n===cn)||{f:'🌍'}).f;
 const isAdmin=()=>!!(S.user&&(S.user.email||'').toLowerCase()===ADMIN_EMAIL);
@@ -86,25 +87,19 @@ function go(id,i){
 }
 
 function avHtml(id){
-  const it=S.shop.find(x=>x.id===id);
-  if(it?.media_url)return `<img src="${it.media_url}" alt="${it.name}"/>`;
+  const it=S.shop.find(x=>x.id===id);if(it?.media_url)return `<img src="${it.media_url}" alt="${it.name}"/>`;
   const a=FREE_AVS.find(x=>x.id===id)||{id,g:'boy',bg:'#141126',c1:'#00e5ff',c2:'#ff2e93',h:'#a78bfa',v:'#00e5ff'},girl=a.g==='girl';
   return `<svg viewBox="0 0 100 100"><defs><linearGradient id="g${a.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${a.c1}"/><stop offset="100%" stop-color="${a.c2}"/></linearGradient></defs><rect width="100" height="100" fill="${a.bg}"/><circle cx="50" cy="50" r="42" fill="url(#g${a.id})" opacity=".24"/><path d="M18 100C20 74 80 74 82 100Z" fill="url(#g${a.id})"/>${girl?`<path d="M25 45Q22 80 33 84L67 84Q78 80 75 45Z" fill="${a.h}" opacity=".85"/>`:''}<circle cx="50" cy="46" r="22" fill="#f8d9c6"/><path d="M27 42Q32 16 52 18Q72 18 73 42Q63 30 50 32Q37 30 27 42Z" fill="${a.h}"/><rect x="32" y="40" width="36" height="11" rx="5" fill="#0b1120" stroke="${a.v}" stroke-width="2"/><circle cx="42" cy="45.5" r="2.5" fill="${a.v}"/><circle cx="58" cy="45.5" r="2.5" fill="${a.v}"/></svg>`;
 }
 function clanAvHtml(id){
-  const it=S.shop.find(x=>x.id===id);
-  if(it?.media_url)return `<img src="${it.media_url}" style="width:100%;height:100%;object-fit:cover"/>`;
-  const fc=FREE_CLAN_AVS.find(x=>x.id===id);
-  if(fc)return `<div style="width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(135deg,${fc.c1},${fc.c2});font-size:1.45rem">${fc.ico}</div>`;
+  const it=S.shop.find(x=>x.id===id);if(it?.media_url)return `<img src="${it.media_url}" style="width:100%;height:100%;object-fit:cover"/>`;
+  const fc=FREE_CLAN_AVS.find(x=>x.id===id);if(fc)return `<div style="width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(135deg,${fc.c1},${fc.c2});font-size:1.45rem">${fc.ico}</div>`;
   const idx=Math.max(0,(parseInt((id||'pc1').replace('pc',''),10)||1)-1);
   return `<div style="width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(135deg,${C_COL[idx%8]},#0f172a);font-size:1.5rem">${C_ICO[idx%30]}</div>`;
 }
 function bnHtml(id,h=106){
   const it=S.shop.find(x=>x.id===id);
-  if(it?.media_url){
-    const m=it.is_video?`<video src="${it.media_url}" autoplay loop muted playsinline></video>`:`<img src="${it.media_url}"/>`;
-    return `<div class="banner" style="height:${h}px;background:#070a13">${m}<span class="vtag">${it.is_limited?'LIMITÉ':'BOUTIQUE'}</span></div>`;
-  }
+  if(it?.media_url){const m=it.is_video?`<video src="${it.media_url}" autoplay loop muted playsinline></video>`:`<img src="${it.media_url}"/>`;return `<div class="banner" style="height:${h}px;background:#070a13">${m}<span class="vtag">${it.is_limited?'LIMITÉ':'BOUTIQUE'}</span></div>`}
   const fb=FREE_BNS.find(x=>x.id===id);
   return `<div class="banner" style="height:${h}px;background:${fb?fb.css:'linear-gradient(125deg,#1e103c,#7c3aed,#ff2e93,#00e5ff)'}">${it?`<span class="vtag">${it.name}</span>`:''}</div>`;
 }
@@ -117,10 +112,10 @@ function initSelects(){
 }
 function drawHeader(){
   const bar=document.getElementById('auth-bar');
-  if(!S.user){bar.innerHTML=`<button class="btn btn-p btn-sm" onclick="openAuthModal('login')">${ico('user',15)}Connexion</button>`;return}
+  if(!S.user){bar.innerHTML=`<button class="btn btn-p btn-sm" onclick="openAuthModal('login')">${ico('user',15)}Connexion</button><button class="ibtn" onclick="openSettings()" title="Paramètres">${ico('set')}</button>`;return}
   const unread=S.notifs.filter(n=>!n.is_read).length+S.reqs.filter(r=>!r.sent).length;
   const adm=isAdmin()?`<button class="btn btn-g btn-sm" onclick="openAdminRoom()">${ico('crown',15)}Contrôle</button>`:'';
-  bar.innerHTML=`${adm}<button class="ibtn" onclick="openNotifs()">${ico('bell')}<span class="bdot">${unread}</span></button><button class="ibtn" onclick="openSec()">${ico('lock')}</button><button class="ibtn" onclick="logout()" title="Déconnexion">${ico('logout')}</button>`;
+  bar.innerHTML=`${adm}<button class="ibtn" onclick="openNotifs()">${ico('bell')}<span class="bdot">${unread}</span></button><button class="ibtn" onclick="openSettings()" title="Paramètres">${ico('set')}</button>`;
 }
 function openM(h){document.getElementById('mbody').innerHTML=`<div style="display:flex;justify-content:flex-end"><button class="btn btn-s btn-sm" onclick="closeM()">${ico('x',15)}</button></div>`+h;document.getElementById('mback').classList.add('open')}
 function closeM(){document.getElementById('mback').classList.remove('open')}
@@ -142,4 +137,4 @@ async function submitAuth(mode){
     closeM();toast('Bon retour sur PLAYZONE !');
   }
 }
-async function logout(){if(sb)await sb.auth.signOut();toast('Déconnecté.')}
+async function logout(){if(sb)await sb.auth.signOut();closeM();toast('Déconnecté.')}
