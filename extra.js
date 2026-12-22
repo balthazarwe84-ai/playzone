@@ -35,6 +35,12 @@ async function boot(){
   sb.auth.onAuthStateChange(async(_e,sess)=>{S.user=sess?.user||null;await loadAll()});
 }
 
+function updateMsgTabBadge(){
+  const tot=Object.values(S.unreadMap).reduce((a,b)=>a+b,0);
+  const el=document.getElementById('msg-tab-dot');
+  if(el){el.style.display=tot>0?'grid':'none';el.textContent=tot>99?'99+':tot}
+}
+
 async function loadAll(){
   const [{data:pl,error:e1},{data:sh},{data:cl},{data:tr}]=await Promise.all([
     sb.from('profiles').select('*').order('created_at',{ascending:false}).limit(80),
@@ -45,18 +51,19 @@ async function loadAll(){
   if(e1)toast(e1.message);
   S.players=pl||[];S.shop=sh||[];S.clans=cl||[];S.tournaments=tr||[];
   if(S.user){
-    const [{data:me},{data:inv},{data:frs},{data:nt},{data:cm},{data:te}]=await Promise.all([
+    const [{data:me},{data:inv},{data:frs},{data:nt},{data:cm},{data:te},{data:allM}]=await Promise.all([
       sb.from('profiles').select('*').eq('id',S.user.id).single(),
       sb.from('user_inventory').select('item_id').eq('user_id',S.user.id),
       sb.from('friendships').select('*').or(`requester_id.eq.${S.user.id},addressee_id.eq.${S.user.id}`),
       sb.from('notifications').select('*').eq('user_id',S.user.id).order('created_at',{ascending:false}).limit(25),
       sb.from('clan_members').select('clan_id').eq('user_id',S.user.id),
-      sb.from('tournament_entries').select('tournament_id').eq('user_id',S.user.id)
+      sb.from('tournament_entries').select('tournament_id').eq('user_id',S.user.id),
+      sb.from('messages').select('*').or(`sender_id.eq.${S.user.id},receiver_id.eq.${S.user.id}`).order('created_at',{ascending:false}).limit(200)
     ]);
     S.me=me;S.inv=(inv||[]).map(x=>x.item_id);S.notifs=nt||[];
     S.memberships=(cm||[]).map(x=>x.clan_id);S.entries=(te||[]).map(x=>x.tournament_id);
     if(!S.activeClanId&&S.memberships.length)S.activeClanId=S.memberships[0];
-    S.friends=[];S.reqs=[];S.blocked=[];
+    S.friends=[];S.reqs=[];S.blocked=[];S.unreadMap={};S.lastMsgs={};
     (frs||[]).forEach(f=>{
       const oid=f.requester_id===S.user.id?f.addressee_id:f.requester_id;
       if(f.status==='blocked')S.blocked.push(oid);
@@ -64,33 +71,41 @@ async function loadAll(){
       else if(f.status==='pending'&&f.addressee_id===S.user.id)S.reqs.push({fid:f.id,uid:f.requester_id});
       else if(f.status==='pending'&&f.requester_id===S.user.id)S.reqs.push({fid:f.id,uid:f.addressee_id,sent:1});
     });
+    (allM||[]).forEach(m=>{
+      const oid=m.sender_id===S.user.id?m.receiver_id:m.sender_id;
+      if(!S.lastMsgs[oid])S.lastMsgs[oid]=m;
+      if(m.receiver_id===S.user.id&&!m.is_read)S.unreadMap[oid]=(S.unreadMap[oid]||0)+1;
+    });
     setupRealtime();
     if(typeof initCallChannel==='function')initCallChannel();
-  }else{S.me=null;S.inv=[];S.friends=[];S.reqs=[];S.notifs=[];S.memberships=[];S.activeClanId=null}
+  }else{S.me=null;S.inv=[];S.friends=[];S.reqs=[];S.notifs=[];S.memberships=[];S.activeClanId=null;S.unreadMap={};S.lastMsgs={}}
   const upBtn=document.getElementById('admin-up-btn');
   if(upBtn)upBtn.style.display=isAdmin()?'inline-flex':'none';
-  drawHeader();drawPlayers();drawShop();drawClans();drawChat();renderProfileForm();
+  updateMsgTabBadge();drawHeader();drawPlayers();drawShop();drawClans();
+  if(typeof drawChatList==='function')drawChatList();
+  renderProfileForm();
 }
 
 function setupRealtime(){
   if(rtSub)sb.removeChannel(rtSub);
   rtSub=sb.channel('pz-live')
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`receiver_id=eq.${S.user.id}`},p=>{
-      if(S.chatId===p.new.sender_id){
-        S.msgs.push(p.new);renderMsgs();
-        if(document.getElementById('v-social').classList.contains('active')&&typeof markMsgsRead==='function')markMsgsRead(S.chatId);
-      }
+      S.lastMsgs[p.new.sender_id]=p.new;
+      const inRoom=document.getElementById('v-social').classList.contains('active')&&document.getElementById('wa-room').style.display==='block'&&S.chatId===p.new.sender_id;
+      if(inRoom){S.msgs.push(p.new);renderMsgs();if(typeof markMsgsRead==='function')markMsgsRead(S.chatId)}
+      else{S.unreadMap[p.new.sender_id]=(S.unreadMap[p.new.sender_id]||0)+1;updateMsgTabBadge();if(typeof drawChatList==='function')drawChatList()}
       toast(p.new.msg_type==='missed_call'?'Appel manqué reçu':'Nouveau message privé !');
     })
-    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages',filter:`sender_id=eq.${S.user.id}`},p=>{
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages'},p=>{
+      if(p.new.sender_id!==S.user.id&&p.new.receiver_id!==S.user.id)return;
+      const oid=p.new.sender_id===S.user.id?p.new.receiver_id:p.new.sender_id;
+      if(S.lastMsgs[oid]?.id===p.new.id)S.lastMsgs[oid]=p.new;
       const idx=S.msgs.findIndex(m=>m.id===p.new.id);
       if(idx>-1){S.msgs[idx]=p.new;renderMsgs()}
-    })
-    .on('postgres_changes',{event:'DELETE',schema:'public',table:'messages'},p=>{
-      S.msgs=S.msgs.filter(m=>m.id!==p.old.id);renderMsgs();
+      if(typeof drawChatList==='function')drawChatList();
     })
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'clan_messages'},p=>{if(S.activeClanId===p.new.clan_id&&p.new.sender_id!==S.user.id){S.clanMsgs.push(p.new);if(typeof renderClanMsgs==='function')renderClanMsgs()}})
-    .on('postgres_changes',{event:'DELETE',schema:'public',table:'clan_messages'},p=>{S.clanMsgs=S.clanMsgs.filter(m=>m.id!==p.old.id);if(typeof renderClanMsgs==='function')renderClanMsgs()})
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'clan_messages'},p=>{const idx=S.clanMsgs.findIndex(m=>m.id===p.new.id);if(idx>-1){S.clanMsgs[idx]=p.new;if(typeof renderClanMsgs==='function')renderClanMsgs()}})
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:`user_id=eq.${S.user.id}`},p=>{S.notifs.unshift(p.new);drawHeader();toast(p.new.message)}).subscribe();
 }
 
@@ -127,28 +142,15 @@ async function addFriend(pid){
   toast('Demande envoyée !');await loadAll();
 }
 
-function fmtExp(iso){
-  if(!iso)return 'Terminé';
-  const sec=Math.floor((new Date(iso).getTime()-Date.now())/1000);
-  if(sec<=0)return 'Expiré';
-  const d=Math.floor(sec/86400),h=Math.floor((sec%86400)/3600),m=Math.floor((sec%3600)/60),s=sec%60,p=n=>String(n).padStart(2,'0');
-  return d>0?`${d}j ${p(h)}h ${p(m)}m ${p(s)}s`:`${p(h)}:${p(m)}:${p(s)}`;
-}
+function fmtExp(iso){if(!iso)return 'Terminé';const sec=Math.floor((new Date(iso).getTime()-Date.now())/1000);if(sec<=0)return 'Expiré';const d=Math.floor(sec/86400),h=Math.floor((sec%86400)/3600),m=Math.floor((sec%3600)/60),s=sec%60,p=n=>String(n).padStart(2,'0');return d>0?`${d}j ${p(h)}h ${p(m)}m ${p(s)}s`:`${p(h)}:${p(m)}:${p(s)}`}
 setInterval(()=>{document.querySelectorAll('.cd-tmr').forEach(el=>{el.textContent=fmtExp(el.dataset.exp)})},1000);
 
 function setShopCat(c,b){S.shopCat=c;document.querySelectorAll('#shop-tabs button').forEach(x=>{x.className='btn btn-s btn-sm';x.style.flexShrink='0'});b.className='btn btn-p btn-sm';b.style.flexShrink='0';drawShop()}
 function drawShop(){
   const adm=isAdmin(),now=Date.now();
-  const items=S.shop.filter(x=>{
-    const active=!x.is_limited||!x.expires_at||new Date(x.expires_at).getTime()>now;
-    if(!active)return false;
-    if(S.shopCat==='limited')return !!x.is_limited;
-    return S.shopCat==='all'||x.type===S.shopCat;
-  }).sort((a,b)=>(b.is_limited?1:0)-(a.is_limited?1:0));
-
+  const items=S.shop.filter(x=>{const a=!x.is_limited||!x.expires_at||new Date(x.expires_at).getTime()>now;if(!a)return false;if(S.shopCat==='limited')return !!x.is_limited;return S.shopCat==='all'||x.type===S.shopCat}).sort((a,b)=>(b.is_limited?1:0)-(a.is_limited?1:0));
   document.getElementById('sgrid').innerHTML=items.map(it=>{
-    const own=S.inv.includes(it.id);
-    let prev='';
+    const own=S.inv.includes(it.id);let prev='';
     if(it.type==='avatar')prev=`<div style="height:106px;display:grid;place-items:center;background:#080c19;position:relative"><div class="av" style="width:74px;height:74px;border-color:var(--acc)">${avHtml(it.id)}</div><span class="vtag" style="position:absolute;bottom:7px;right:7px">${it.is_limited?'LIMITÉ':(it.gender==='boy'?'GARÇON':'FILLE')}</span></div>`;
     else if(it.type==='clan_avatar')prev=`<div style="height:106px;display:grid;place-items:center;background:#090d1c;position:relative"><div style="width:74px;height:74px;border-radius:18px;overflow:hidden;border:2.5px solid var(--gold)">${clanAvHtml(it.id)}</div><span class="vtag" style="position:absolute;bottom:7px;right:7px">${it.is_limited?'LIMITÉ':'CLAN'}</span></div>`;
     else prev=bnHtml(it.id,106);
@@ -166,8 +168,7 @@ async function startBuy(itemId,itemType,xof,isGift){
     if(!S.friends.length){toast('Ajoute d’abord un ami pour offrir un cadeau !');return}
     const opts=S.friends.map(fid=>{const f=S.players.find(p=>p.id===fid);return f?`<option value="${f.id}">${f.username}</option>`:''}).join('');
     const btn=adm?`<button class="btn btn-g" style="width:100%" onclick="adminGift('${itemId}',document.getElementById('gift-f').value)">Offrir gratuitement (Dev)</button>`:`<button class="btn btn-a" style="width:100%" onclick="launchPay('gift','${itemId}','${itemType}',${xof},document.getElementById('gift-f').value)">Payer ${xof} FCFA</button>`;
-    openM(`<h3>Offrir à un ami</h3><select id="gift-f" style="margin:12px 0">${opts}</select>${btn}`);
-    return;
+    openM(`<h3>Offrir à un ami</h3><select id="gift-f" style="margin:12px 0">${opts}</select>${btn}`);return;
   }
   if(adm){
     toast('Déblocage gratuit...');
@@ -178,16 +179,5 @@ async function startBuy(itemId,itemType,xof,isGift){
   }
   launchPay('shop_item',itemId,itemType,xof,null);
 }
-async function adminGift(itemId,fid){
-  closeM();toast('Envoi du cadeau...');
-  const {error}=await sb.from('user_inventory').upsert({user_id:fid,item_id:itemId,gifted_by:S.user.id},{onConflict:'user_id,item_id'});
-  if(error){toast(error.message);return}
-  await sb.from('notifications').insert({user_id:fid,message:'Le créateur de PLAYZONE vient de t’offrir un cadeau !'});
-  toast('Cadeau envoyé gratuitement !');
-}
-function launchPay(kind,itemId,itemType,xof,targetUserId,clanData=null){
-  closeM();
-  if(typeof openKkiapayWidget==='undefined'){toast('KKiaPay indisponible');return}
-  _pendingPay={kind,itemId,itemType,targetUserId,clanData};
-  openKkiapayWidget({amount:xof,position:'center',callback:'',theme:'#00e5ff',sandbox:KK_SANDBOX,key:KK_KEY});
-}
+async function adminGift(itemId,fid){closeM();toast('Envoi du cadeau...');const {error}=await sb.from('user_inventory').upsert({user_id:fid,item_id:itemId,gifted_by:S.user.id},{onConflict:'user_id,item_id'});if(error){toast(error.message);return}await sb.from('notifications').insert({user_id:fid,message:'Le créateur de PLAYZONE vient de t’offrir un cadeau !'});toast('Cadeau envoyé gratuitement !')}
+function launchPay(kind,itemId,itemType,xof,targetUserId,clanData=null){closeM();if(typeof openKkiapayWidget==='undefined'){toast('KKiaPay indisponible');return}_pendingPay={kind,itemId,itemType,targetUserId,clanData};openKkiapayWidget({amount:xof,position:'center',callback:'',theme:'#00e5ff',sandbox:KK_SANDBOX,key:KK_KEY})}
