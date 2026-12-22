@@ -1,9 +1,11 @@
 async function boot(){
-  initSelects();drawHeader();
+  const ref=new URLSearchParams(location.search).get('ref');
+  if(ref)localStorage.setItem('pz_ref',ref);
+  initSelects();drawHeader();applySiteLang(CUR_LANG);
   if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
   const h=location.hash,q=location.search;
   const isConf=h.includes('type=signup')||h.includes('access_token=')||q.includes('code=');
-  const hasErr=h.includes('error_description=')||q.includes('error_description=');
+  const hasErr=h.includes('error_description=');
   try{
     if(!window.supabase)throw new Error('Librairie Supabase non chargée');
     sb=window.supabase.createClient(SB_URL,SB_KEY);
@@ -42,14 +44,15 @@ function updateMsgTabBadge(){
 }
 
 async function loadAll(){
-  const [{data:pl,error:e1},{data:sh},{data:cl},{data:tr}]=await Promise.all([
+  const [{data:pl,error:e1},{data:sh},{data:cl},{data:tr},{data:ps}]=await Promise.all([
     sb.from('profiles').select('*').order('created_at',{ascending:false}).limit(80),
     sb.from('shop_items').select('*').order('id'),
     sb.from('clans').select('*').order('created_at',{ascending:false}),
-    sb.from('tournaments').select('*').order('starts_at')
+    sb.from('tournaments').select('*').order('starts_at'),
+    sb.from('posts').select('*').order('created_at',{ascending:false}).limit(40)
   ]);
   if(e1)toast(e1.message);
-  S.players=pl||[];S.shop=sh||[];S.clans=cl||[];S.tournaments=tr||[];
+  S.players=pl||[];S.shop=sh||[];S.clans=cl||[];S.tournaments=tr||[];S.posts=ps||[];
   if(S.user){
     const [{data:me},{data:inv},{data:frs},{data:nt},{data:cm},{data:te},{data:allM}]=await Promise.all([
       sb.from('profiles').select('*').eq('id',S.user.id).single(),
@@ -63,6 +66,8 @@ async function loadAll(){
     S.me=me;S.inv=(inv||[]).map(x=>x.item_id);S.notifs=nt||[];
     S.memberships=(cm||[]).map(x=>x.clan_id);S.entries=(te||[]).map(x=>x.tournament_id);
     if(!S.activeClanId&&S.memberships.length)S.activeClanId=S.memberships[0];
+    const savedRef=localStorage.getItem('pz_ref');
+    if(savedRef&&S.me&&!S.me.referred_by&&savedRef!==S.user.id){await sb.from('profiles').update({referred_by:savedRef}).eq('id',S.user.id);localStorage.removeItem('pz_ref')}
     S.friends=[];S.reqs=[];S.blocked=[];S.unreadMap={};S.lastMsgs={};
     (frs||[]).forEach(f=>{
       const oid=f.requester_id===S.user.id?f.addressee_id:f.requester_id;
@@ -79,10 +84,11 @@ async function loadAll(){
     setupRealtime();
     if(typeof initCallChannel==='function')initCallChannel();
   }else{S.me=null;S.inv=[];S.friends=[];S.reqs=[];S.notifs=[];S.memberships=[];S.activeClanId=null;S.unreadMap={};S.lastMsgs={}}
-  const upBtn=document.getElementById('admin-up-btn');
-  if(upBtn)upBtn.style.display=isAdmin()?'inline-flex':'none';
+  const upBtn=document.getElementById('admin-up-btn');if(upBtn)upBtn.style.display=isAdmin()?'inline-flex':'none';
   updateMsgTabBadge();drawHeader();drawPlayers();drawShop();drawClans();
   if(typeof drawChatList==='function')drawChatList();
+  if(typeof drawVictories==='function')drawVictories();
+  if(typeof drawLeaderboard==='function')drawLeaderboard();
   renderProfileForm();
 }
 
@@ -113,14 +119,10 @@ function toggleAvailFilter(){S.availOnly=!S.availOnly;document.getElementById('f
 function drawPlayers(){
   const q=document.getElementById('fq').value.toLowerCase(),g=document.getElementById('fg').value,c=document.getElementById('fc').value,l=document.getElementById('fl').value;
   const list=S.players.filter(p=>{
-    if(S.user&&p.id===S.user.id)return false;
-    if(S.blocked.includes(p.id))return false;
-    if(q&&!p.username.toLowerCase().includes(q))return false;
-    if(g&&!(p.games||[]).includes(g))return false;
-    if(c&&p.country!==c)return false;
-    if(l&&p.language!==l)return false;
-    if(S.availOnly&&!(p.is_available&&p.share_availability))return false;
-    return true;
+    if(S.user&&p.id===S.user.id)return false;if(S.blocked.includes(p.id))return false;
+    if(q&&!p.username.toLowerCase().includes(q))return false;if(g&&!(p.games||[]).includes(g))return false;
+    if(c&&p.country!==c)return false;if(l&&p.language!==l)return false;
+    if(S.availOnly&&!(p.is_available&&p.share_availability))return false;return true;
   });
   document.getElementById('pcnt').textContent=list.length+' joueur(s)';
   document.getElementById('pgrid').innerHTML=list.map(p=>{
@@ -129,18 +131,11 @@ function drawPlayers(){
     if(isFr){btnTxt=ico('check',14)+'Ami';btnCls='btn-s';btnAct='';}
     else if(req&&req.sent){btnTxt='Demande envoyée';btnCls='btn-s';btnAct='';}
     else if(req&&!req.sent){btnTxt='Répondre';btnCls='btn-p';btnAct='openNotifs()';}
-    return `<div class="card">${bnHtml(p.banner_id,94)}<div class="pbody"><div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:8px"><div class="av">${avHtml(p.avatar_id)}<span class="sdot ${dispo?'on':'off'}"></span></div><span class="pill">Niv. ${p.level}</span></div><div style="display:flex;justify-content:space-between"><strong>${flagOf(p.country)} ${p.username} ${p.is_premium?ico('star',14):''}</strong><span style="font-size:.73rem;color:${dispo?'var(--grn)':'var(--mut)'};font-weight:700">${dispo?'Dispo':'Occupé'}</span></div><div style="font-size:.75rem;color:var(--mut);margin:2px 0 6px">${p.language} • ${p.country}</div><p style="font-size:.81rem;color:#cbd5e1">${p.bio||''}</p><div class="tags">${(p.games||[]).map(x=>`<span class="tag g">${x}</span>`).join('')}</div><div style="display:flex;gap:7px;margin-top:10px"><button class="btn ${btnCls} btn-sm" style="flex:1" onclick="${btnAct}">${btnTxt}</button><button class="btn btn-s btn-sm" onclick="openChatWith('${p.id}')">${ico('msg',15)}</button><button class="btn btn-a btn-sm" onclick="go('shop',1);toast('Choisis un cadeau pour ${p.username}')">${ico('gift',15)}</button></div></div></div>`;
+    return `<div class="card">${bnHtml(p.banner_id,94)}<div class="pbody"><div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:8px"><div class="av" style="cursor:pointer" onclick="openPlayerProfile('${p.id}')">${avHtml(p.avatar_id)}<span class="sdot ${dispo?'on':'off'}"></span></div><span class="pill">Niv. ${p.level} • ${p.gg_count||0} GG</span></div><div style="display:flex;justify-content:space-between"><strong style="cursor:pointer" onclick="openPlayerProfile('${p.id}')">${flagOf(p.country)} ${p.username} ${p.is_premium?ico('star',14):''}</strong><span style="font-size:.73rem;color:${dispo?'var(--grn)':'var(--mut)'};font-weight:700">${dispo?'Dispo':'Occupé'}</span></div><div style="font-size:.75rem;color:var(--mut);margin:2px 0 6px">${p.language} • ${p.country}</div><p style="font-size:.81rem;color:#cbd5e1">${p.bio||''}</p><div class="tags">${(p.games||[]).map(x=>`<span class="tag g">${x}</span>`).join('')}</div><div style="display:flex;gap:7px;margin-top:10px"><button class="btn ${btnCls} btn-sm" style="flex:1" onclick="${btnAct}">${btnTxt}</button><button class="btn btn-s btn-sm" onclick="giveGG('${p.id}')">GG</button><button class="btn btn-s btn-sm" onclick="openChatWith('${p.id}')">${ico('msg',15)}</button><button class="btn btn-a btn-sm" onclick="go('shop',1);toast('Choisis un cadeau pour ${p.username}')">${ico('gift',15)}</button></div></div></div>`;
   }).join('')||'<p style="color:var(--mut)">Aucun autre joueur inscrit pour le moment.</p>';
 }
 
-async function addFriend(pid){
-  if(!S.user){openAuthModal('login');return}
-  if(S.friends.includes(pid)||S.reqs.find(r=>r.uid===pid))return;
-  const {error}=await sb.from('friendships').insert({requester_id:S.user.id,addressee_id:pid,status:'pending'});
-  if(error){toast(error.message);return}
-  await sb.from('notifications').insert({user_id:pid,message:`${S.me.username} t’a envoyé une demande d’ami.`});
-  toast('Demande envoyée !');await loadAll();
-}
+async function addFriend(pid){if(!S.user){openAuthModal('login');return}if(S.friends.includes(pid)||S.reqs.find(r=>r.uid===pid))return;const {error}=await sb.from('friendships').insert({requester_id:S.user.id,addressee_id:pid,status:'pending'});if(error){toast(error.message);return}await sb.from('notifications').insert({user_id:pid,message:`${S.me.username} t’a envoyé une demande d’ami.`});toast('Demande envoyée !');await loadAll()}
 
 function fmtExp(iso){if(!iso)return 'Terminé';const sec=Math.floor((new Date(iso).getTime()-Date.now())/1000);if(sec<=0)return 'Expiré';const d=Math.floor(sec/86400),h=Math.floor((sec%86400)/3600),m=Math.floor((sec%3600)/60),s=sec%60,p=n=>String(n).padStart(2,'0');return d>0?`${d}j ${p(h)}h ${p(m)}m ${p(s)}s`:`${p(h)}:${p(m)}:${p(s)}`}
 setInterval(()=>{document.querySelectorAll('.cd-tmr').forEach(el=>{el.textContent=fmtExp(el.dataset.exp)})},1000);
@@ -150,32 +145,33 @@ function drawShop(){
   const adm=isAdmin(),now=Date.now();
   const items=S.shop.filter(x=>{const a=!x.is_limited||!x.expires_at||new Date(x.expires_at).getTime()>now;if(!a)return false;if(S.shopCat==='limited')return !!x.is_limited;return S.shopCat==='all'||x.type===S.shopCat}).sort((a,b)=>(b.is_limited?1:0)-(a.is_limited?1:0));
   document.getElementById('sgrid').innerHTML=items.map(it=>{
-    const own=S.inv.includes(it.id);let prev='';
+    const own=S.inv.includes(it.id),isFree=(Number(it.price_eur)===0&&!it.unlock_by_share);let prev='';
     if(it.type==='avatar')prev=`<div style="height:106px;display:grid;place-items:center;background:#080c19;position:relative"><div class="av" style="width:74px;height:74px;border-color:var(--acc)">${avHtml(it.id)}</div><span class="vtag" style="position:absolute;bottom:7px;right:7px">${it.is_limited?'LIMITÉ':(it.gender==='boy'?'GARÇON':'FILLE')}</span></div>`;
     else if(it.type==='clan_avatar')prev=`<div style="height:106px;display:grid;place-items:center;background:#090d1c;position:relative"><div style="width:74px;height:74px;border-radius:18px;overflow:hidden;border:2.5px solid var(--gold)">${clanAvHtml(it.id)}</div><span class="vtag" style="position:absolute;bottom:7px;right:7px">${it.is_limited?'LIMITÉ':'CLAN'}</span></div>`;
     else prev=bnHtml(it.id,106);
-    const buyTxt=own?ico('check',14)+'Débloqué':(adm?ico('crown',14)+'Gratuit':'Acheter');
-    const subTxt=it.is_limited?`<span style="color:#fda4af;font-weight:700">Fin dans : <span class="cd-tmr" data-exp="${it.expires_at}">${fmtExp(it.expires_at)}</span></span>`:`Permanent • ${adm?'Gratuit Développeur':it.price_xof+' FCFA'}`;
-    return `<div class="card" style="${it.is_limited?'border-color:rgba(255,46,147,.55)':''}">${prev}<div style="padding:13px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><strong>${it.name}</strong><span class="pill" style="background:rgba(251,191,36,.18);color:#fde68a">${adm?'0 €':Number(it.price_eur).toFixed(2)+' €'}</span></div><div style="font-size:.73rem;color:#6ee7b7;margin-bottom:10px">${subTxt}</div><div style="display:flex;gap:7px"><button class="btn ${own?'btn-s':(adm?'btn-g':'btn-p')} btn-sm" style="flex:1" onclick="startBuy('${it.id}','${it.type}',${it.price_xof},0)">${buyTxt}</button><button class="btn btn-a btn-sm" onclick="startBuy('${it.id}','${it.type}',${it.price_xof},1)">${ico('gift',14)}Offrir</button></div></div></div>`;
-  }).join('')||`<p style="color:var(--mut)">${S.shopCat==='limited'?'Aucune offre limitée en cours.':'Aucun article dans cette catégorie.'}</p>`;
+    const buyTxt=own?ico('check',14)+'Débloqué':(it.unlock_by_share?ico('share',14)+'Partager':(adm||isFree?ico('crown',14)+'Gratuit':t('buy_b')));
+    const subTxt=it.is_limited?`<span style="color:#fda4af;font-weight:700">Fin dans : <span class="cd-tmr" data-exp="${it.expires_at}">${fmtExp(it.expires_at)}</span></span>`:(it.unlock_by_share?'Déblocage par partage':(isFree?'Gratuit':`Permanent • ${adm?'Gratuit Dev':it.price_xof+' FCFA'}`));
+    const act=it.unlock_by_share&&!own?'openShareCenter()':`startBuy('${it.id}','${it.type}',${it.price_xof},${isFree?1:0},0)`;
+    return `<div class="card" style="${it.is_limited?'border-color:rgba(255,46,147,.55)':''}">${prev}<div style="padding:13px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><strong>${it.name}</strong><span class="pill" style="background:rgba(251,191,36,.18);color:#fde68a">${it.unlock_by_share?'Mission':(adm||isFree?'0 €':Number(it.price_eur).toFixed(2)+' €')}</span></div><div style="font-size:.73rem;color:#6ee7b7;margin-bottom:10px">${subTxt}</div><div style="display:flex;gap:7px"><button class="btn ${own?'btn-s':(adm||isFree?'btn-g':'btn-p')} btn-sm" style="flex:1" onclick="${act}">${buyTxt}</button><button class="btn btn-a btn-sm" onclick="startBuy('${it.id}','${it.type}',${it.price_xof},${isFree?1:0},1)">${ico('gift',14)}${t('gift_b')}</button></div></div></div>`;
+  }).join('')||`<p style="color:var(--mut)">Aucun article dans cette catégorie.</p>`;
 }
 
-async function startBuy(itemId,itemType,xof,isGift){
+async function startBuy(itemId,itemType,xof,isFree,isGift){
   if(!S.user){openAuthModal('login');return}
   if(!isGift&&S.inv.includes(itemId)){toast('Tu possèdes déjà cet article !');return}
   const adm=isAdmin();
   if(isGift){
-    if(!S.friends.length){toast('Ajoute d’abord un ami pour offrir un cadeau !');return}
+    if(!S.friends.length){toast('Ajoute d’abord un ami !');return}
     const opts=S.friends.map(fid=>{const f=S.players.find(p=>p.id===fid);return f?`<option value="${f.id}">${f.username}</option>`:''}).join('');
     const btn=adm?`<button class="btn btn-g" style="width:100%" onclick="adminGift('${itemId}',document.getElementById('gift-f').value)">Offrir gratuitement (Dev)</button>`:`<button class="btn btn-a" style="width:100%" onclick="launchPay('gift','${itemId}','${itemType}',${xof},document.getElementById('gift-f').value)">Payer ${xof} FCFA</button>`;
     openM(`<h3>Offrir à un ami</h3><select id="gift-f" style="margin:12px 0">${opts}</select>${btn}`);return;
   }
-  if(adm){
-    toast('Déblocage gratuit...');
+  if(adm||isFree){
+    toast('Déblocage...');
     const {error}=await sb.from('user_inventory').upsert({user_id:S.user.id,item_id:itemId},{onConflict:'user_id,item_id'});
     if(error){toast(error.message);return}
     if(itemType==='avatar'||itemType==='banner'){const col=itemType==='avatar'?'avatar_id':'banner_id';await sb.from('profiles').update({[col]:itemId}).eq('id',S.user.id)}
-    toast('Débloqué gratuitement !');await loadAll();return;
+    toast('Débloqué !');await loadAll();return;
   }
   launchPay('shop_item',itemId,itemType,xof,null);
 }
