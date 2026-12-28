@@ -25,18 +25,19 @@
 <div id="toasts"></div>
 
 <div id="call-screen" class="call-screen">
-  <div style="font-size:.82rem;color:var(--pri);font-weight:700;letter-spacing:.6px">APPEL VOCAL PLAYZONE</div>
-  <div style="display:flex;flex-direction:column;align-items:center;gap:14px">
-    <div class="call-av" id="call-av"></div><h2 id="call-who" style="font-size:1.45rem">Ami</h2>
-    <div id="call-st" style="font-size:.95rem;color:#a5f3fc;font-weight:600">Sonnerie...</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;width:100%;max-width:440px">
+    <span class="pill">APPEL VOCAL (MAX 10)</span>
+    <span id="call-st" style="font-size:.88rem;color:#a5f3fc;font-weight:700">Sonnerie...</span>
   </div>
-  <div style="display:flex;gap:22px;align-items:center" id="call-acts"></div>
+  <div class="call-grid" id="call-peers"></div>
+  <div id="call-reacts" style="font-size:1.5rem;min-height:32px"></div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center" id="call-acts"></div>
 </div>
 <div id="call-mini" class="call-mini" onclick="document.getElementById('call-screen').classList.add('open');this.classList.remove('open')">
   <span id="call-mini-txt" style="font-size:.82rem;font-weight:700">Appel en cours...</span>
   <span class="pill" style="background:var(--grn);color:#04101f">Ouvrir</span>
 </div>
-<audio id="remote-audio" autoplay></audio>
+<div id="remote-audios"></div>
 
 <main>
   <section id="v-discover" class="view active">
@@ -135,7 +136,6 @@
       </div>
     </div>
   </section>
-
   <section id="v-admin" class="view"></section>
 </main>
 <nav class="bnav-bar">
