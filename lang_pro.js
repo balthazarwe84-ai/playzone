@@ -14,11 +14,21 @@ const CURRENCIES={
   'Bénin':{r:655,s:'FCFA',m:'MTN / Moov / Celtiis MoMo'},'Togo':{r:655,s:'FCFA',m:'TMoney / Flooz'},
   "Côte d'Ivoire":{r:655,s:'FCFA',m:'Orange / MTN / Wave'},'Sénégal':{r:655,s:'FCFA',m:'Wave / Orange Money'},
   'Cameroun':{r:655,s:'FCFA',m:'MTN / Orange Money'},'Nigeria':{r:1650,s:'₦',m:'Virement / OPay / PalmPay'},
-  'Maroc':{r:10.8,s:'MAD',m:'CIH / Attijari / CashPlus'},'Algérie':{r:145,s:'DZD',m:'BaridiMob / CCP'},
+  'Ghana':{r:16.5,s:'₵',m:'MTN MoMo / Telecel'},'Kenya':{r:140,s:'KSh',m:'M-Pesa'},
+  'Afrique du Sud':{r:19.5,s:'R',m:'EFT / PayPal'},'Égypte':{r:54,s:'EGP',m:'Vodafone Cash / InstaPay'},
+  'Maroc':{r:10.8,s:'MAD',m:'CIH / CashPlus'},'Algérie':{r:145,s:'DZD',m:'BaridiMob / CCP'},
   'Tunisie':{r:3.4,s:'TND',m:'D17 / Virement'},'USA':{r:1.08,s:'$',m:'PayPal / CashApp / Zelle'},
   'Canada':{r:1.48,s:'CA$',m:'Interac / PayPal'},'Brésil':{r:6.1,s:'R$',m:'PIX'},
-  'Royaume-Uni':{r:0.85,s:'£',m:'Bank / PayPal'},'Japon':{r:165,s:'¥',m:'PayPay / Bank'},
-  'Corée du Sud':{r:1520,s:'₩',m:'KakaoPay / Toss'},'Inde':{r:91,s:'₹',m:'UPI'}
+  'Mexique':{r:21,s:'MX$',m:'SPEI / MercadoPago'},'Suisse':{r:0.95,s:'CHF',m:'TWINT / Virement'},
+  'Royaume-Uni':{r:0.85,s:'£',m:'Bank / PayPal'},'Norvège':{r:11.6,s:'kr',m:'Vipps / Bank'},
+  'Suède':{r:11.4,s:'kr',m:'Swish / Bank'},'Danemark':{r:7.45,s:'kr',m:'MobilePay / Bank'},
+  'Pologne':{r:4.3,s:'zł',m:'BLIK / Bank'},'Turquie':{r:37,s:'₺',m:'Papara / IBAN'},
+  'Émirats Arabes Unis':{r:3.96,s:'AED',m:'Bank / PayPal'},'Qatar':{r:3.93,s:'QAR',m:'Bank / PayPal'},
+  'Arabie Saoudite':{r:4.05,s:'SAR',m:'STC Pay / Bank'},'Singapour':{r:1.45,s:'S$',m:'PayNow / Bank'},
+  'Australie':{r:1.68,s:'A$',m:'PayID / PayPal'},'Chine':{r:7.8,s:'¥',m:'Alipay / WeChat'},
+  'Japon':{r:165,s:'¥',m:'PayPay / Bank'},'Corée du Sud':{r:1520,s:'₩',m:'KakaoPay / Toss'},
+  'Inde':{r:91,s:'₹',m:'UPI'},'Indonésie':{r:17200,s:'Rp',m:'GoPay / OVO / DANA'},
+  'Thaïlande':{r:37,s:'฿',m:'PromptPay'},'Vietnam':{r:27300,s:'₫',m:'MoMo / VietQR'},'Philippines':{r:62,s:'₱',m:'GCash / Maya'}
 };
 function fmtLocalMoney(eur){
   const cn=S.me?.country||'Bénin',c=CURRENCIES[cn]||{r:1,s:'€',m:'PayPal / Carte'};
