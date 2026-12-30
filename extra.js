@@ -5,33 +5,20 @@ async function boot(){
   initSelects();drawHeader();applySiteLang(CUR_LANG);
   if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
   const h=location.hash,q=location.search;
-  const isRec=h.includes('type=recovery'),isConf=(h.includes('type=signup')||h.includes('access_token=')||q.includes('code='))&&!isRec,hasErr=h.includes('error_description=');
+  const isPaid=q.includes('paid=1'),isRec=h.includes('type=recovery'),isConf=(h.includes('type=signup')||h.includes('access_token=')||q.includes('code='))&&!isRec,hasErr=h.includes('error_description=');
   try{if(!window.supabase)throw new Error('Librairie Supabase non chargée');sb=window.supabase.createClient(SB_URL,SB_KEY)}
   catch(e){document.getElementById('pcnt').textContent='Erreur : '+e.message;return}
-  if(window.addSuccessListener){
-    addSuccessListener(async res=>{
-      if(!_pendingPay)return;const p=_pendingPay;_pendingPay=null;toast('Vérification sécurisée du paiement...');
-      const {data,error}=await sb.functions.invoke('quick-handler',{body:{transactionId:res.transactionId,...p}});
-      if(error||!data?.ok){toast('Erreur : '+(data?.error||error?.message||'Échec'));return}
-      toast('Paiement validé !');
-      if(p.kind==='shop_item'&&(p.itemType==='avatar'||p.itemType==='banner')){const col=p.itemType==='avatar'?'avatar_id':'banner_id';await sb.from('profiles').update({[col]:p.itemId}).eq('id',S.me.id)}
-      await loadAll();
-    });
-    addFailedListener(()=>{_pendingPay=null;toast('Paiement annulé ou refusé.')});
-  }
   const {data:{session}}=await sb.auth.getSession();
   S.user=session?.user||null;await loadAll();
   if(hasErr){history.replaceState(null,'',location.pathname);toast('Lien expiré ou déjà utilisé.');}
+  else if(isPaid&&S.user){history.replaceState(null,'',location.pathname);openM(`<div style="text-align:center;padding:8px 2px"><div style="width:56px;height:56px;border-radius:50%;background:rgba(16,185,129,.18);border:2px solid #10b981;color:#10b981;display:grid;place-items:center;margin:0 auto 12px">${ico('check',26)}</div><h3 style="margin-bottom:6px">Paiement Chariow reçu !</h3><p style="font-size:.85rem;color:#cbd5e1;margin-bottom:16px">Ton solde d’achat PLAYZONE est en cours de mise à jour. Tu peux maintenant acheter librement sur le site !</p><button class="btn btn-p" style="width:100%" onclick="closeM();loadAll()">Continuer</button></div>`);}
   else if(isRec&&S.user){history.replaceState(null,'',location.pathname);openResetPwModal();}
   else if(isConf&&S.user){history.replaceState(null,'',location.pathname);openM(`<div style="text-align:center;padding:8px 2px"><div style="width:56px;height:56px;border-radius:50%;background:rgba(16,185,129,.18);border:2px solid #10b981;color:#10b981;display:grid;place-items:center;margin:0 auto 12px">${ico('check',26)}</div><h3 style="margin-bottom:6px">Email confirmé avec succès !</h3><p style="font-size:.85rem;color:#cbd5e1;margin-bottom:16px">Ton compte PLAYZONE est maintenant activé.</p><button class="btn btn-p" style="width:100%" onclick="closeM();go('profile',4)">Compléter mon profil</button></div>`);}
   sb.auth.onAuthStateChange(async(ev,sess)=>{if(ev==='PASSWORD_RECOVERY')openResetPwModal();S.user=sess?.user||null;await loadAll()});
 }
 
-function openResetPwModal(){
-  openM(`<h3>Nouveau mot de passe</h3><div style="display:grid;gap:9px;margin-top:12px"><input id="rec-pw" type="password" placeholder="Nouveau mot de passe (6+ car.)"/><button class="btn btn-p" onclick="saveResetPw()">Enregistrer</button></div>`);
-}
+function openResetPwModal(){openM(`<h3>Nouveau mot de passe</h3><div style="display:grid;gap:9px;margin-top:12px"><input id="rec-pw" type="password" placeholder="Nouveau mot de passe (6+ car.)"/><button class="btn btn-p" onclick="saveResetPw()">Enregistrer</button></div>`)}
 async function saveResetPw(){const p=document.getElementById('rec-pw').value;if(p.length<6){toast('6 caractères minimum');return}const {error}=await sb.auth.updateUser({password:p});closeM();toast(error?error.message:'Mot de passe réinitialisé avec succès !')}
-
 function updateMsgTabBadge(){const tot=Object.values(S.unreadMap).reduce((a,b)=>a+b,0),el=document.getElementById('msg-tab-dot');if(el){el.style.display=tot>0?'grid':'none';el.textContent=tot>99?'99+':tot}}
 
 async function loadAll(){
@@ -124,9 +111,39 @@ function drawShop(){
 
 async function startBuy(itemId,itemType,xof,isFree,isGift){
   if(!S.user){openAuthModal('login');return}if(!isGift&&S.inv.includes(itemId)){toast('Tu possèdes déjà cet article !');return}const adm=isAdmin();
-  if(isGift){if(!S.friends.length){toast('Ajoute d’abord un ami !');return}const opts=S.friends.map(fid=>{const f=S.players.find(p=>p.id===fid);return f?`<option value="${f.id}">${f.username}</option>`:''}).join('');const btn=adm?`<button class="btn btn-g" style="width:100%" onclick="adminGift('${itemId}',document.getElementById('gift-f').value)">Offrir gratuitement (Dev)</button>`:`<button class="btn btn-a" style="width:100%" onclick="launchPay('gift','${itemId}','${itemType}',${xof},document.getElementById('gift-f').value)">Payer ${xof} FCFA</button>`;openM(`<h3>Offrir à un ami</h3><select id="gift-f" style="margin:12px 0">${opts}</select>${btn}`);return}
+  if(isGift){if(!S.friends.length){toast('Ajoute d’abord un ami !');return}const opts=S.friends.map(fid=>{const f=S.players.find(p=>p.id===fid);return f?`<option value="${f.id}">${f.username}</option>`:''}).join('');const btn=adm?`<button class="btn btn-g" style="width:100%" onclick="adminGift('${itemId}',document.getElementById('gift-f').value)">Offrir gratuitement (Dev)</button>`:`<button class="btn btn-p" style="width:100%" onclick="launchPay('gift','${itemId}','${itemType}',${xof},document.getElementById('gift-f').value)">Offrir (avec mon solde)</button>`;openM(`<h3>Offrir à un ami</h3><select id="gift-f" style="margin:12px 0">${opts}</select>${btn}`);return}
   if(adm||isFree){toast('Déblocage...');const {error}=await sb.from('user_inventory').upsert({user_id:S.user.id,item_id:itemId},{onConflict:'user_id,item_id'});if(error){toast(error.message);return}if(itemType==='avatar'||itemType==='banner'){const col=itemType==='avatar'?'avatar_id':'banner_id';await sb.from('profiles').update({[col]:itemId}).eq('id',S.user.id)}toast('Débloqué !');await loadAll();return}
   launchPay('shop_item',itemId,itemType,xof,null);
 }
 async function adminGift(itemId,fid){closeM();toast('Envoi du cadeau...');const {error}=await sb.from('user_inventory').upsert({user_id:fid,item_id:itemId,gifted_by:S.user.id},{onConflict:'user_id,item_id'});if(error){toast(error.message);return}await sb.from('notifications').insert({user_id:fid,message:'Le créateur de PLAYZONE vient de t’offrir un cadeau !'});toast('Cadeau envoyé gratuitement !')}
-function launchPay(kind,itemId,itemType,xof,targetUserId,clanData=null){closeM();if(typeof openKkiapayWidget==='undefined'){toast('KKiaPay indisponible');return}_pendingPay={kind,itemId,itemType,targetUserId,clanData};openKkiapayWidget({amount:xof,position:'center',callback:'',theme:'#00e5ff',sandbox:KK_SANDBOX,key:KK_KEY})}
+
+async function launchPay(kind,itemId,itemType,xof,targetUserId,clanData=null){
+  closeM();toast('Vérification de ton solde...');
+  const {data,error}=await sb.rpc('spend_credits',{kind_arg:kind,item_id_arg:itemId||null,target_uid_arg:targetUserId||null,clan_data_arg:clanData||null});
+  if(error){toast('Erreur : '+error.message);return}
+  if(data==='LOW_BALANCE'){openRechargeModal();return}
+  if(data!=='OK'){toast('Erreur : '+data);return}
+  if(kind==='shop_item'&&(itemType==='avatar'||itemType==='banner')){const col=itemType==='avatar'?'avatar_id':'banner_id';await sb.from('profiles').update({[col]:itemId}).eq('id',S.user.id)}
+  toast('Achat validé et débloqué !');await loadAll();
+}
+
+function openRechargeModal(){
+  if(!S.user){openAuthModal('login');return}
+  const cr=Number(S.me?.credits_eur||0).toFixed(2);
+  openM(`<h3>Recharger mon solde d’achat</h3>
+  <p style="font-size:.82rem;color:#cbd5e1;margin:6px 0 12px">Solde actuel : <strong style="color:var(--pri)">${cr} € (${fmtLocalMoney(cr)})</strong><br/>Paie par <strong>MTN MoMo, Moov, Celtiis, Visa ou Mastercard</strong> via Chariow :</p>
+  <input id="chg-phone" placeholder="Ton numéro Mobile Money (ex: +2290197000000)" style="margin-bottom:10px"/>
+  <div style="display:grid;gap:8px">
+    <button class="btn btn-p" onclick="payChariowPack(1)">Pack 1 € (655 F CFA)</button>
+    <button class="btn btn-p" onclick="payChariowPack(2.5)">Pack 2,50 € (1 650 F CFA)</button>
+    <button class="btn btn-a" onclick="payChariowPack(5)">Pack 5 € (3 275 F CFA)</button>
+    <button class="btn btn-g" onclick="payChariowPack(10)">Pack 10 € (6 550 F CFA)</button>
+  </div>`);
+}
+async function payChariowPack(eur){
+  const phone=document.getElementById('chg-phone')?.value.trim()||'';
+  toast('Ouverture du paiement Chariow...');
+  const {data,error}=await sb.functions.invoke('hyper-task',{body:{packEur:eur,phone,countryCode:'BJ',redirectUrl:window.location.origin+'/?paid=1'}});
+  if(error||!data?.url){toast('Erreur : '+(data?.error||error?.message||'Impossible d’ouvrir Chariow'));return}
+  window.location.href=data.url;
+}
