@@ -6,7 +6,7 @@ function renderProfileForm(){
   document.getElementById('profile-body').style.display=S.me?'block':'none';
   const fBtn=document.getElementById('btn-friends-cnt'),wBtn=document.getElementById('btn-wallet');
   if(fBtn)fBtn.innerHTML=`${ico('users',14)}Liste d'amis (${S.friends.length})`;
-  if(wBtn&&S.me)wBtn.innerHTML=`${ico('wallet',14)}${fmtLocalMoney(S.me.wallet_eur||0)}`;
+  if(wBtn&&S.me)wBtn.innerHTML=`${ico('wallet',14)}Solde (${Number(S.me.credits_eur||0).toFixed(2)} €)`;
   if(!S.me)return;
   const u=S.me;
   document.getElementById('epseudo').value=u.username;document.getElementById('egender').value=u.gender;
@@ -26,10 +26,22 @@ async function saveProfile(){if(!S.user)return;const {error}=await sb.from('prof
 async function buyPremium(){if(!S.user){openAuthModal('login');return}if(S.me.is_premium){toast('Déjà Premium !');return}if(isAdmin()){toast('Activation Premium...');const {error}=await sb.from('profiles').update({is_premium:true}).eq('id',S.user.id);if(error){toast(error.message);return}toast('Premium activé gratuitement !');await loadAll();return}launchPay('premium',null,null,1965,null)}
 
 function openWalletModal(){
-  if(!S.user||!S.me)return;const bal=Number(S.me.wallet_eur||0),c=CURRENCIES[S.me.country]||{r:1,s:'€',m:'PayPal / Virement'};
-  openM(`<h3 style="display:flex;align-items:center;gap:7px">${ico('wallet',18)}Mon Portefeuille Gains</h3><div class="card" style="padding:14px;margin:12px 0;text-align:center"><div style="font-size:.78rem;color:var(--mut)">Solde retirable (${S.me.country})</div><strong style="font-size:1.6rem;color:var(--gold)">${fmtLocalMoney(bal)}</strong><div style="font-size:.74rem;color:#6ee7b7">(${bal.toFixed(2)} €)</div></div><div style="display:grid;gap:8px"><div style="font-size:.76rem;color:var(--mut)">Méthode disponible : <strong>${c.m}</strong></div><input id="wd-meth" value="${c.m.split('/')[0].trim()}"/><input id="wd-acc" placeholder="Numéro MoMo ou Email PayPal / IBAN"/><button class="btn btn-g" onclick="sendWithdraw()">Demander le retrait</button></div>`);
+  if(!S.user||!S.me)return;
+  const cr=Number(S.me.credits_eur||0),bal=Number(S.me.wallet_eur||0),c=CURRENCIES[S.me.country]||{r:1,s:'€',m:'PayPal / Virement'};
+  openM(`<h3 style="display:flex;align-items:center;gap:7px">${ico('wallet',18)}Mon Portefeuille</h3>
+  <div class="card" style="padding:13px;margin:10px 0;text-align:center">
+    <div style="font-size:.76rem;color:var(--mut)">Solde d’achat (Boutique, Clans, Tournois)</div>
+    <strong style="font-size:1.35rem;color:var(--pri)">${cr.toFixed(2)} € (${fmtLocalMoney(cr)})</strong>
+    <button class="btn btn-p btn-sm" style="width:100%;margin-top:9px" onclick="closeM();openRechargeModal()">+ Recharger via Chariow (MoMo / Carte)</button>
+  </div>
+  <div class="card" style="padding:13px;margin-bottom:10px;text-align:center">
+    <div style="font-size:.76rem;color:var(--mut)">Gains de tournois retirables (${S.me.country})</div>
+    <strong style="font-size:1.4rem;color:var(--gold)">${fmtLocalMoney(bal)}</strong>
+    <div style="font-size:.72rem;color:#6ee7b7">(${bal.toFixed(2)} €)</div>
+  </div>
+  <div style="display:grid;gap:8px"><div style="font-size:.75rem;color:var(--mut)">Méthode de retrait : <strong>${c.m}</strong></div><input id="wd-meth" value="${c.m.split('/')[0].trim()}"/><input id="wd-acc" placeholder="Numéro MoMo ou Email PayPal / IBAN"/><button class="btn btn-g" onclick="sendWithdraw()">Demander le retrait</button></div>`);
 }
-async function sendWithdraw(){const bal=Number(S.me.wallet_eur||0),meth=document.getElementById('wd-meth').value.trim(),acc=document.getElementById('wd-acc').value.trim();if(bal<=0){toast('Solde à 0.');return}if(!meth||!acc){toast('Remplis ta méthode et ton compte.');return}const {data,error}=await sb.rpc('request_withdrawal',{amt:bal,loc:fmtLocalMoney(bal),meth,acc});if(error||!data){toast('Impossible.');return}closeM();toast('Demande envoyée !');loadAll()}
+async function sendWithdraw(){const bal=Number(S.me.wallet_eur||0),meth=document.getElementById('wd-meth').value.trim(),acc=document.getElementById('wd-acc').value.trim();if(bal<=0){toast('Tes gains retirables sont à 0.');return}if(!meth||!acc){toast('Remplis ta méthode et ton compte.');return}const {data,error}=await sb.rpc('request_withdrawal',{amt:bal,loc:fmtLocalMoney(bal),meth,acc});if(error||!data){toast('Impossible.');return}closeM();toast('Demande envoyée !');loadAll()}
 
 function openSettings(){
   const langs=[['fr','Français'],['en','English'],['es','Español'],['pt','Português'],['ar','العربية'],['de','Deutsch'],['it','Italiano']];
