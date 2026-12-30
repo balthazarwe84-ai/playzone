@@ -59,7 +59,16 @@ function shareAppLink(msg){const url=window.location.origin+(S.user?`/?ref=${S.u
 function openShareCenter(){
   if(!S.user){openAuthModal('login');return}
   const url=`${window.location.origin}/?ref=${S.user.id}`,rewards=S.shop.filter(s=>s.unlock_by_share);
-  openM(`<h3 style="display:flex;align-items:center;gap:7px">${ico('share',18)}Partager & Gagner</h3><p style="font-size:.82rem;color:#cbd5e1;margin:8px 0">Partage PLAYZONE à tes amis pour débloquer des récompenses gratuites !</p><input readonly value="${url}" style="margin-bottom:9px;font-size:.78rem" onclick="this.select()"/><button class="btn btn-p" style="width:100%;margin-bottom:14px" onclick="doShareMission()">${ico('share',15)}Partager maintenant</button><div style="font-size:.85rem;font-weight:700;margin-bottom:8px">Récompenses (${rewards.length}) :</div><div style="display:grid;gap:8px">${rewards.map(r=>{const own=S.inv.includes(r.id);return `<div class="card" style="padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px"><span><strong>${r.name}</strong></span><button class="btn ${own?'btn-s':'btn-g'} btn-sm" onclick="claimShare('${r.id}')">${own?'Débloqué':'Débloquer'}</button></div>`}).join('')||'<p style="color:var(--mut);font-size:.8rem">Aucune mission active.</p>'}</div>`);
+  openM(`<h3 style="display:flex;align-items:center;gap:7px">${ico('share',18)}Partager & Gagner</h3><p style="font-size:.82rem;color:#cbd5e1;margin:8px 0">Partage PLAYZONE à tes amis pour débloquer automatiquement ces récompenses :</p><input readonly value="${url}" style="margin-bottom:9px;font-size:.78rem" onclick="this.select()"/><button class="btn btn-p" style="width:100%;margin-bottom:14px" onclick="doShareMission()">${ico('share',15)}Partager maintenant</button><div style="font-size:.85rem;font-weight:700;margin-bottom:8px">Récompenses (${rewards.length}) :</div><div style="display:grid;gap:8px">${rewards.map(r=>{const own=S.inv.includes(r.id);return `<div class="card" style="padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px"><span><strong>${r.name}</strong></span>${own?`<span class="tag" style="color:#6ee7b7">${ico('check',13)} Débloqué</span>`:`<span class="tag">${ico('lock',13)} À partager</span>`}</div>`}).join('')||'<p style="color:var(--mut);font-size:.8rem">Aucune mission active.</p>'}</div>`);
 }
-async function doShareMission(){shareAppLink('Rejoins-moi sur PLAYZONE pour jouer et gagner des tournois !');window._sharedOnce=true;toast('Partage effectué !')}
-async function claimShare(id){if(!window._sharedOnce&&!isAdmin()){toast('Clique d’abord sur Partager maintenant !');return}const {data,error}=await sb.rpc('claim_share_reward',{item_id_arg:id});if(error||!data){toast('Impossible.');return}toast('Récompense débloquée !');await loadAll();openShareCenter()}
+async function doShareMission(){
+  const url=`${window.location.origin}/?ref=${S.user.id}`,msg='Rejoins-moi sur PLAYZONE pour jouer et gagner des tournois !';
+  try{
+    if(navigator.share){await navigator.share({title:'PLAYZONE',text:msg,url})}
+    else{navigator.clipboard?.writeText(url);window.open('https://wa.me/?text='+encodeURIComponent(msg+' '+url),'_blank')}
+    const locked=S.shop.filter(s=>s.unlock_by_share&&!S.inv.includes(s.id));
+    for(const r of locked){await sb.rpc('claim_share_reward',{item_id_arg:r.id})}
+    toast(locked.length?'Partage réussi ! Récompense débloquée automatiquement !':'Merci pour ton partage !');
+    await loadAll();openShareCenter();
+  }catch(e){toast('Partage annulé. Partage vraiment à un ami pour débloquer !')}
+}
