@@ -1,3 +1,5 @@
+const GAMES=['Free Fire','PUBG Mobile','COD Mobile','Car Parking Multiplayer','Payback 2','Payback 3','FC 25','eFootball','Fortnite','Valorant','Brawl Stars','Clash Royale','Mobile Legends','League of Legends','Counter-Strike 2','Apex Legends','Rocket League','GTA Online','Minecraft','Roblox','Genshin Impact','Rainbow Six Siege','Overwatch 2','Tekken 8','Street Fighter 6','NBA 2K25','Warframe','Among Us','Stumble Guys','Fall Guys','Warzone Mobile','Blood Strike','Farlight 84','Arena Breakout','Delta Force','Standoff 2','Critical Ops','Wild Rift','Honor of Kings','Dota 2','Teamfight Tactics','Chess.com','Ludo King','8 Ball Pool','Asphalt Legends Unite','Need for Speed Unbound','Forza Horizon 5','Gran Turismo 7','F1 24','EA Sports UFC 5','WWE 2K24','Mortal Kombat 1','Dragon Ball Sparking Zero','Super Smash Bros Ultimate','Mario Kart 8','Splatoon 3','Helldivers 2','Destiny 2','Call of Duty Warzone','Escape from Tarkov','Rust','ARK Survival Ascended','DayZ','Sea of Thieves','Dead by Daylight','Phasmophobia','Left 4 Dead 2','Palworld','Monster Hunter Wilds','Diablo IV','Path of Exile 2','World of Warcraft','Final Fantasy XIV','Black Desert','Marvel Rivals','Brawlhalla','Garena Undawn','Subway Surfers'];
+
 function arenaTab(tab,btn){
   ['players','victories','top'].forEach(k=>document.getElementById('ar-'+k).style.display=k===tab?'block':'none');
   document.querySelectorAll('#arena-tabs button').forEach(b=>{b.className='btn btn-s btn-sm';b.style.flexShrink='0'});
@@ -9,7 +11,7 @@ async function giveGG(uid){
   if(!S.user){openAuthModal('login');return}
   const {data,error}=await sb.rpc('give_gg',{target_id:uid});
   if(error){toast(error.message);return}
-  if(!data){toast('Tu as déjà donné un J’aime à ce joueur !');return}
+  if(!data){toast('Tu as déjà donné un 👍 à ce joueur !');return}
   await sb.from('notifications').insert({user_id:uid,message:`${S.me.username} t’a envoyé un J’aime !`});
   toast('👍 Envoyé !');await loadAll();
 }
@@ -24,7 +26,7 @@ function drawVictories(){
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px">
           <div style="display:flex;align-items:center;gap:9px;cursor:pointer" onclick="openPlayerProfile('${p.user_id}')">
             <div class="av" style="width:40px;height:40px;border-radius:12px;border-width:2px">${avHtml(av)}</div>
-            <div><strong>${nm}</strong><div style="font-size:.71rem;color:var(--pri)">${p.game}</div></div>
+            <div><strong style="display:flex;align-items:center;gap:5px">${nm} ${badgeHtml(u?.badge)}</strong><div style="font-size:.71rem;color:var(--pri)">${p.game}</div></div>
           </div>
           ${me?`<button class="msg-del" onclick="delPost('${p.id}')">${ico('trash',13)}</button>`:''}
         </div>
@@ -50,7 +52,7 @@ function drawLeaderboard(){
   const box=document.getElementById('ar-top');if(!box)return;
   const topP=[...S.players].sort((a,b)=>(b.wins||0)+(b.gg_count||0)-(a.wins||0)-(a.gg_count||0)).slice(0,10),topC=[...S.clans].sort((a,b)=>(b.xp||0)-(a.xp||0)).slice(0,10);
   box.innerHTML=`<div class="grid">
-    <div class="card" style="padding:15px"><h3 style="margin-bottom:10px;display:flex;align-items:center;gap:7px">${ico('trophy',18)}Top Joueurs</h3><div style="display:grid;gap:8px">${topP.map((p,i)=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px;background:var(--elev);border-radius:11px;cursor:pointer" onclick="openPlayerProfile('${p.id}')"><div style="display:flex;align-items:center;gap:8px"><strong>#${i+1}</strong><div class="av" style="width:34px;height:34px;border-radius:10px;border-width:2px">${avHtml(p.avatar_id)}</div><span>${flagOf(p.country)} ${p.username}</span></div><span class="pill">Niv.${p.level} • ${ico('thumb',12)} ${p.gg_count||0}</span></div>`).join('')}</div></div>
+    <div class="card" style="padding:15px"><h3 style="margin-bottom:10px;display:flex;align-items:center;gap:7px">${ico('trophy',18)}Top Joueurs</h3><div style="display:grid;gap:8px">${topP.map((p,i)=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px;background:var(--elev);border-radius:11px;cursor:pointer" onclick="openPlayerProfile('${p.id}')"><div style="display:flex;align-items:center;gap:8px"><strong>#${i+1}</strong><div class="av" style="width:34px;height:34px;border-radius:10px;border-width:2px">${avHtml(p.avatar_id)}</div><span>${flagOf(p.country)} ${p.username}</span>${badgeHtml(p.badge)}</div><span class="pill">Niv.${p.level} • ${ico('thumb',12)} ${p.gg_count||0}</span></div>`).join('')}</div></div>
     <div class="card" style="padding:15px"><h3 style="margin-bottom:10px;display:flex;align-items:center;gap:7px">${ico('crown',18)}Top Clans</h3><div style="display:grid;gap:8px">${topC.map((c,i)=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px;background:var(--elev);border-radius:11px"><div style="display:flex;align-items:center;gap:8px"><strong>#${i+1}</strong><div style="width:34px;height:34px;border-radius:9px;overflow:hidden">${clanAvHtml(c.avatar_id||'cf1')}</div><span>[${c.tag}] ${c.name}</span></div><span class="pill">${c.xp||100} XP</span></div>`).join('')}</div></div>
   </div>`;
 }
@@ -68,7 +70,6 @@ async function doShareMission(){
     else{navigator.clipboard?.writeText(url);window.open('https://wa.me/?text='+encodeURIComponent(msg+' '+url),'_blank')}
     const locked=S.shop.filter(s=>s.unlock_by_share&&!S.inv.includes(s.id));
     for(const r of locked){await sb.rpc('claim_share_reward',{item_id_arg:r.id})}
-    toast(locked.length?'Partage réussi ! Récompense débloquée automatiquement !':'Merci pour ton partage !');
-    await loadAll();openShareCenter();
-  }catch(e){toast('Partage annulé. Partage vraiment à un ami pour débloquer !')}
+    toast(locked.length?'Partage réussi ! Récompense débloquée !':'Merci pour ton partage !');await loadAll();openShareCenter();
+  }catch(e){toast('Partage annulé. Partage vraiment à un ami !')}
 }
