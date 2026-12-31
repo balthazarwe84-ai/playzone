@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-<meta name="theme-color" content="#03050c" />
+<meta name="theme-color" content="#02040a" />
 <link rel="manifest" href="/manifest.json" />
 <title>PLAYZONE — Arène Gaming Mondiale</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -52,7 +52,7 @@
     </div>
     <div id="ar-players">
       <div class="stitle"><span>Joueurs connectés</span><span class="pill" id="pcnt">Chargement...</span></div>
-      <div class="filters"><input id="fq" placeholder="Rechercher un pseudo..." oninput="drawPlayers()" /><select id="fg" onchange="drawPlayers()"></select><select id="fc" onchange="drawPlayers()"></select><select id="fl" onchange="drawPlayers()"></select><div class="chip" id="favail" onclick="toggleAvailFilter()">Prêt à jouer</div></div>
+      <div class="filters"><input id="fq" placeholder="Identifiant (ex: kyro_12)..." oninput="drawPlayers()" /><select id="fg" onchange="drawPlayers()"></select><select id="fc" onchange="drawPlayers()"></select><select id="fl" onchange="drawPlayers()"></select><div class="chip" id="favail" onclick="toggleAvailFilter()">Prêt à jouer</div></div>
       <div class="grid" id="pgrid"></div>
     </div>
     <div id="ar-victories" style="display:none"></div>
@@ -61,7 +61,7 @@
 
   <section id="v-shop" class="view">
     <div class="stitle"><span>Boutique PlayZone</span><button id="admin-up-btn" class="btn btn-g btn-sm" style="display:none" onclick="openMediaUploader()">Charger mes photos</button></div>
-    <div class="lim"><div><div style="font-size:.73rem;font-weight:800;color:var(--pri)">BOUTIQUE & RÉCOMPENSES</div><div style="font-size:1.05rem;font-weight:900;margin:3px 0">Avatars, Bannières & Photos de Clans</div><div style="font-size:.8rem;color:#cbd5e1">Achète ou débloque gratuitement en partageant l’application !</div></div><span class="pill">Offres limitées en haut</span></div>
+    <div class="lim"><div><div style="font-size:.73rem;font-weight:800;color:var(--pri)">BOUTIQUE & BADGES VIP</div><div style="font-size:1.05rem;font-weight:900;margin:3px 0">Avatars, Bannières & Photos de Clans</div><div style="font-size:.8rem;color:#cbd5e1">Tes achats débloquent automatiquement les Badges Bronze, Argent, Platine, Diamants & Légende !</div></div><span class="pill">Offres limitées en haut</span></div>
     <div style="display:flex;gap:7px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px" id="shop-tabs">
       <button class="btn btn-p btn-sm" style="flex-shrink:0" onclick="setShopCat('all',this)">Tout</button>
       <button class="btn btn-s btn-sm" style="flex-shrink:0" onclick="setShopCat('avatar',this)">Avatars</button>
@@ -73,7 +73,7 @@
   </section>
 
   <section id="v-clans" class="view">
-    <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+    <div id="clan-tabs-bar" style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
       <button class="btn btn-p btn-sm" id="tab-c" onclick="subTab('c')">Clans</button>
       <button class="btn btn-s btn-sm" id="tab-cc" onclick="subTab('cc')">Salon du Clan</button>
       <button class="btn btn-s btn-sm" id="tab-t" onclick="subTab('t')">Tournois</button>
@@ -86,7 +86,7 @@
   <section id="v-social" class="view">
     <div id="wa-list">
       <div class="stitle"><span>Discussions</span><button class="btn btn-s btn-sm" onclick="openNotifs()">Demandes d'amis</button></div>
-      <input id="wa-q" placeholder="Rechercher une discussion..." oninput="drawChatList()" style="margin-bottom:10px" />
+      <input id="wa-q" placeholder="Rechercher par pseudo ou identifiant..." oninput="drawChatList()" style="margin-bottom:10px" />
       <div class="card" id="cflist"></div>
     </div>
     <div id="wa-room" style="display:none">
@@ -110,7 +110,7 @@
             <label class="ibtn"><svg class="ico" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><input type="file" accept="image/*,video/*" hidden onchange="sendChatFile(this)"/></label>
             <button type="button" class="ibtn" onclick="startRec('pm')"><svg class="ico" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg></button>
           </div>
-          <input id="cinput" style="flex:1;min-width:90px" placeholder="Message..." />
+          <input id="cinput" style="flex:1;min-width:90px" oninput="sendTyping('pm')" placeholder="Message..." />
           <button class="btn btn-p btn-sm" type="submit"><svg class="ico" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
         </form>
       </div>
@@ -118,14 +118,14 @@
   </section>
 
   <section id="v-profile" class="view">
-    <div class="stitle"><span>Mon Profil Joueur</span><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn btn-p btn-sm" id="btn-friends-cnt" onclick="openFriendsList()">Liste d'amis</button><button class="btn btn-g btn-sm" id="btn-wallet" onclick="openWalletModal()">Portefeuille</button><button class="btn btn-a btn-sm" onclick="buyPremium()">Premium</button></div></div>
+    <div class="stitle"><span>Mon Profil Joueur</span><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn btn-p btn-sm" id="btn-friends-cnt" onclick="openFriendsList()">Liste d'amis</button><button class="btn btn-g btn-sm" id="btn-wallet" onclick="openWalletModal()">Solde</button><button class="btn btn-a btn-sm" onclick="buyPremium()">Premium</button></div></div>
     <div id="profile-guest" class="card" style="padding:24px;text-align:center;display:none"><h3>Connecte-toi pour personnaliser ton profil !</h3><p style="font-size:.85rem;color:var(--mut);margin:8px 0 16px">Crée ton compte gratuit par email pour jouer avec le monde entier.</p><button class="btn btn-p" onclick="openAuthModal('signup')">Créer un compte / Se connecter</button></div>
     <div id="profile-body" style="display:none">
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
         <div class="card" id="myprev"></div>
         <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:11px">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px"><div><label style="font-size:.73rem;color:var(--mut)">Pseudonyme</label><input id="epseudo" /></div><div><label style="font-size:.73rem;color:var(--mut)">Genre</label><select id="egender" onchange="onGenderChange(this.value)"><option value="boy">Garçon (5 animés)</option><option value="girl">Fille (5 animés)</option></select></div></div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px"><div><label style="font-size:.73rem;color:var(--mut)">Pays</label><select id="ecountry"></select></div><div><label style="font-size:.73rem;color:var(--mut)">Langue</label><select id="elang"></select></div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px"><div><label style="font-size:.73rem;color:var(--mut)">Pseudonyme</label><input id="epseudo" /></div><div><label style="font-size:.73rem;color:var(--mut)">Identifiant</label><input id="ehandle" disabled style="opacity:.75"/></div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div><label style="font-size:.73rem;color:var(--mut)">Sexe</label><select id="egender" onchange="onGenderChange(this.value)"><option value="boy">Masculin</option><option value="girl">Féminin</option></select></div><div><label style="font-size:.73rem;color:var(--mut)">Pays</label><select id="ecountry"></select></div><div><label style="font-size:.73rem;color:var(--mut)">Langue</label><select id="elang"></select></div></div>
           <div><label style="font-size:.73rem;color:var(--mut)">Description</label><textarea rows="2" id="ebio"></textarea></div>
           <div class="chip" id="myavail" onclick="S.me.is_available=!S.me.is_available;renderProfileForm()"></div>
           <div><div style="font-size:.8rem;font-weight:700;margin-bottom:6px">Mes jeux préférés</div><div style="display:flex;flex-wrap:wrap;gap:5px" id="mygames"></div></div>
@@ -136,6 +136,7 @@
       </div>
     </div>
   </section>
+
   <section id="v-admin" class="view"></section>
 </main>
 <nav class="bnav-bar">
@@ -147,7 +148,6 @@
 </nav>
 <div class="mback" id="mback" onclick="if(event.target===this)closeM()"><div class="modal" id="mbody"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.kkiapay.me/k.js"></script>
 <script src="/lang_pro.js"></script>
 <script src="/app.js"></script>
 <script src="/extra.js"></script>
