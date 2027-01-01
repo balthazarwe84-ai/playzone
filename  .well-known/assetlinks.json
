@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.playzone_mu_drab.twa",
+        "sha256_cert_fingerprints": ["34:F8:2E:04:73:CF:90:DC:A4:FF:2B:B7:69:93:9C:95:6F:69:DF:F5:74:66:63:19:05:3F:88:FE:D8:99:5C:65"]
+      }
+    }]
